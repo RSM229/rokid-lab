@@ -34,3 +34,5 @@ cloud-backend/知识库/
 
 # 自托管 runner 安装目录
 .runner/
+
+.runner-work/

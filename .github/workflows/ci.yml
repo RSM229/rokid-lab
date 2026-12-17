@@ -17,14 +17,17 @@ env:
   REGISTRY: localhost:5000
   IMAGE_NAME: rokid-lab-backend
 
+# 自托管 runner 就装在本机仓库里，直接用 E:\rokid-lab 的工作副本；
+# 不跑 actions/checkout，避免 Node action 在本机网络代理下卡住。
+defaults:
+  run:
+    working-directory: 'E:\rokid-lab'
+
 jobs:
   test:
     name: 测试（镜像内冒烟）
     runs-on: [self-hosted, Windows, lab]
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
       - name: 构建测试用镜像
         shell: powershell
         run: |
@@ -45,9 +48,6 @@ jobs:
     needs: test
     runs-on: [self-hosted, Windows, lab]
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
       - name: 计算镜像标签
         shell: powershell
         run: |
