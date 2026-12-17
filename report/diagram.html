@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #ffffff; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; color: #0f172a; }
+  .diagram { width: 1400px; padding: 36px 40px 40px; background: #ffffff; }
+  .title { font-size: 26px; font-weight: 700; letter-spacing: 0.5px; }
+  .subtitle { font-size: 14px; color: #64748b; margin-top: 6px; margin-bottom: 26px; }
+  .row { display: flex; align-items: stretch; gap: 18px; }
+  .row + .arrow { height: 34px; display: flex; align-items: center; justify-content: center; }
+  .arrow span { font-size: 13px; color: #64748b; background: #f1f5f9; border-radius: 999px; padding: 4px 16px; border: 1px dashed #cbd5e1; }
+  .box { border-radius: 12px; padding: 14px 16px; border: 1.5px solid; background: #f8fafc; }
+  .box .name { font-size: 16px; font-weight: 700; }
+  .box .meta { font-size: 12.5px; color: #475569; margin-top: 4px; line-height: 1.5; }
+  .box .port { display: inline-block; font-family: Consolas, monospace; font-size: 12px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 5px; padding: 1px 6px; margin-left: 6px; color: #0f172a; }
+  .blue { border-color: #93c5fd; background: #eff6ff; }
+  .blue .name { color: #1d4ed8; }
+  .green { border-color: #86efac; background: #f0fdf4; }
+  .green .name { color: #15803d; }
+  .amber { border-color: #fcd34d; background: #fffbeb; }
+  .amber .name { color: #b45309; }
+  .purple { border-color: #c4b5fd; background: #f5f3ff; }
+  .purple .name { color: #6d28d9; }
+  .gray { border-color: #cbd5e1; background: #f8fafc; }
+  .grow { flex: 1; }
+  .group-label { font-size: 13px; font-weight: 700; color: #475569; margin-bottom: 8px; letter-spacing: 1px; }
+  .section { border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 16px 18px; background: #fcfdff; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .chip { font-size: 11.5px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 999px; padding: 2px 9px; color: #334155; }
+  .bottom { display: flex; gap: 18px; margin-top: 22px; }
+  .foot { margin-top: 22px; font-size: 12px; color: #64748b; display: flex; gap: 26px; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+</style>
+</head>
+<body>
+<div class="diagram">
+  <div class="title">智监随行 Lab 实验环境架构</div>
+  <div class="subtitle">独立副本 E:\rokid-lab ｜ Docker Compose 编排 ｜ 业务与监控同网 lab-net ｜ prod（D:\rokid）保持只读不动</div>
+
+  <div class="row">
+    <div class="box blue grow">
+      <div class="name">Web 管理后台<span class="port">:8081/</span></div>
+      <div class="meta">Vue 3 + Element Plus ｜ 登录/注册（账号密码）｜ 工作台、项目、用户等 12 个菜单</div>
+    </div>
+    <div class="box blue grow">
+      <div class="name">H5 移动端<span class="port">:8081/mobile/</span></div>
+      <div class="meta">Vue 3 + Vant ｜ 对话、Markdown、@引用、语音输入 ｜ 对齐小程序 5 格底栏</div>
+    </div>
+  </div>
+
+  <div class="arrow"><span>HTTPS/HTTP 静态资源 + /api 反向代理（index.html no-cache，assets immutable）</span></div>
+
+  <div class="row">
+    <div class="box purple grow">
+      <div class="name">Nginx 接入层<span class="port">:8081 → 80</span><span class="port">:8443 → 443</span></div>
+      <div class="meta">托管两端 dist 静态产物；/api/ 反代到 backend:8000；/mobile 301 到 /mobile/</div>
+    </div>
+  </div>
+
+  <div class="arrow"><span>/api/* 反代</span></div>
+
+  <div class="row">
+    <div class="box green grow">
+      <div class="name">业务后端 backend<span class="port">:6181 → 8000</span></div>
+      <div class="meta">FastAPI + uvicorn（--reload 热加载）｜ 暴露 /metrics（prometheus_client）｜ /health 探针</div>
+      <div class="chips"><span class="chip">/api/auth/*</span><span class="chip">/api/agent/*</span><span class="chip">/api/media/audio/transcribe</span><span class="chip">/metrics</span></div>
+    </div>
+    <div class="box amber" style="width:300px">
+      <div class="name">MySQL<span class="port">:3318 → 3306</span></div>
+      <div class="meta">业务库 gdjl ｜ 从 prod 只读导出快照导入 ｜ 演示项目 LAB-DEMO-001</div>
+    </div>
+  </div>
+
+  <div class="arrow"><span>指标抓取 /metrics 与 node-exporter ｜ 日志采集 app.log</span></div>
+
+  <div class="section">
+    <div class="group-label">可观测性栈（Docker Compose 同网部署）</div>
+    <div class="row">
+      <div class="box gray grow">
+        <div class="name">Prometheus<span class="port">:9090</span></div>
+        <div class="meta">targets：gdjl-backend + node ｜ 8 条告警规则 ｜ gdjl_* 自定义指标</div>
+      </div>
+      <div class="box gray grow">
+        <div class="name">Alertmanager<span class="port">:9093</span></div>
+        <div class="meta">路由 critical/default ｜ 告警 GdjlBackendDown / GdjlRedisDown</div>
+      </div>
+      <div class="box gray grow">
+        <div class="name">Grafana<span class="port">:3001</span></div>
+        <div class="meta">GDJL Overview 看板 11 面板 ｜ Explore 查询 Prometheus / Loki</div>
+      </div>
+      <div class="box gray grow">
+        <div class="name">Loki + Promtail<span class="port">:3100</span></div>
+        <div class="meta">采集 /var/log/gdjl/app.log ｜ job=gdjl-backend ｜ 单次查询 1005 行</div>
+      </div>
+      <div class="box gray" style="width:250px">
+        <div class="name">node-exporter · alert-sink</div>
+        <div class="meta">宿主机 CPU/内存/负载 ｜ 告警落盘 /app/var/logs/alerts.log</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span><span class="dot" style="background:#22c55e"></span>业务链路已验收（登录、注册、H5）</span>
+    <span><span class="dot" style="background:#3b82f6"></span>监控链路已验收（Targets UP、Rules OK、告警 Firing）</span>
+    <span><span class="dot" style="background:#f59e0b"></span>待办：Kubernetes 启用与迁移、CI/CD 流水线</span>
+  </div>
+</div>
+</body>
+</html>

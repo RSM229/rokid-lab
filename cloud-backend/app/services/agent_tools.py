@@ -1,0 +1,3459 @@
+
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+import re
+from weakref import WeakValueDictionary
+from dataclasses import dataclass, field, replace
+from datetime import date, datetime, timedelta
+from typing import Any, Awaitable, Callable
+from app.services.agent_tools_tasks import _dispatch_task
+from app.services.agent_dates import parse_date as _parse_date
+from app.services.agent_form_fields import (
+    EXTRA_ARG as _EXTRA_ARG,
+    key_to_canonical as _key_to_canonical,
+    normalize_extra_fields,
+)
+from app.services.agent_tools_documents import _generate_document
+from app.services.agent_tools_undo import _undo_last_action, undo_entity
+from app.services.agent_tools_provform import (
+    PROVFORM_CHOICES,
+    _create_provform_doc,
+    prefill_provform_date_weekday,
+    prefill_provform_weather,
+    resolve_provform_form_code,
+)
+from app.services.agent_tools_hazards import (
+    _create_hazard,
+    _create_hazard_rectification_doc,
+    _create_hazard_reply_doc,
+    _recheck_hazard,
+)
+from app.services.agent_tools_read import (
+    _query_regulation,
+    search_acceptance_items,
+    resolve_acceptance_scope,
+    _kb_approval_decide,
+    _kb_approval_get,
+    _kb_case_match,
+    _kb_knowledge_query,
+    _kb_process_path,
+    _kb_record_resolve,
+    _kb_rule_eval,
+    _kb_template_get,
+    _kb_read_source,
+    _kb_table_query,
+    _kb_text_search,
+    _read_spill,
+    _kb_validate_draft,
+    _knowledge_read,
+    _knowledge_search,
+    _norm_record_type,
+    _query_documents,
+    _query_hazards,
+    _query_work_records,
+)
+# 兼容旧 facade：函数已搬到 agent_tools_read，旧调用仍从 agent_tools 导入。
+from app.services.agent_tools_read import is_form_like_doc  # noqa: F401
+from app.services.agent_conversation_store import (
+    _conversation_content,
+    _project_condition,
+    append_conversation_response,
+    delete_conversation,
+    get_conversation_detail,
+    list_conversation_summaries,
+    record_conversation_message,
+    record_conversation_projection,
+)
+from app.services.agent_tools_proposals import (
+    _proposal_create_hazard,
+    _proposal_create_work_records,
+)
+from app.services.agent_tools_basic import (
+    _ask_user,
+    _final,
+    _record_field_template,
+    _record_type_catalog,
+)
+from app.services.agent_tools_session import (
+    _session_get,
+    _session_search,
+)
+from app.services.agent_tools_attachments import (
+    _attachment_describe,
+    _attachment_read_table,
+    _attachment_read_text,
+    _attachment_search,
+    _attachment_view_image,
+)
+from app.services.agent_tool_schema import (
+    _LIMIT_TOOL_NAMES,
+    _READ_TOOL_NAMES,
+    _TOOL_OUTPUT_SCHEMA,
+    catalog_for_prompt as _catalog_for_prompt,
+    openai_tool_schema,
+)
+from app.services.work_record_normalize import (
+    content_is_placeholder as _content_is_placeholder,
+    normalize_content,
+    normalize_section_location,
+)
+from app.services.audit_log import audit as _audit
+from app.services.work_record_parallel import create_parallel_inspection
+from app.services.work_record_application import save_work_record
+from app.services.work_record_builder import WorkRecordDraft
+from app.services.agent_llm_json import (
+    llm_json as _llm_json,
+    parse_json_object as _parse_json_object,
+)
+from app.services.record_types import (
+    ACCEPTANCE,
+    FORM_RECORD_TYPES,
+    INSPECTION,
+    PARALLEL_INSPECTION,
+    PENDING,
+    STATION,
+    WITNESS,
+)
+
+from app.services.work_record_contract import resolve_work_record_contract
+from app.services.agent_tool_base import (
+    Handler,
+    cite as _cite,
+    need_more as _need_more,
+    ToolContext,
+    ToolSpec,
+    invalid as _invalid,
+    ok as _ok,
+)
+
+from sqlalchemy import delete, func, select, text as sql_text, update
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models.agent_draft import (
+    AgentConversationDraft,
+    AgentConversationMemory,
+    AgentConversationMessage,
+    AgentDraft,
+    AgentTurnReceipt,
+)
+from app.models.document import Document, DocStatus
+from app.models.hazard import Hazard, HazardStatus
+from app.models.parallel import ParallelInspection
+from app.models.security_audit import SecurityAudit
+from app.models.user import Project, User
+from app.models.work_record import WorkRecord, WorkRecordStatus
+from app.services import agent_reply_variants
+from app.services import agent_request_plan, form_contracts, model_gateway, provform_schema, record_field_spec
+from app.services import multi_image_split, split_record_confirm
+from app.services.agent_context import (
+    append_context_message,
+    extract_explicit_message_facts,
+    extract_user_facts,
+    merge_user_facts,
+)
+from app.services import acceptance_checklists
+from app.services import acceptance_hierarchy  # ⑦ 层级树消歧（2026-12-08）
+from app.services.period_report_service import doc_type_for
+from app.services.record_fields import project_fields
+from app.services.time_normalization import parse_local_datetime
+from app.services.acceptance_type import infer_acceptance_type as _infer_acceptance_type
+
+logger = logging.getLogger(__name__)
+
+
+RECORD_TYPES = tuple(agent_request_plan.RECORD_TYPES) + (PENDING,)
+
+
+
+
+
+
+_PAGE_ALIASES = {
+    "工作记录": "/pages/work/index",
+    "记录": "/pages/work/index",
+    "巡视记录": "/pages/work/index",
+    "验收记录": "/pages/work/index",
+    "旁站记录": "/pages/work/index",
+    "见证记录": "/pages/work/index",
+    "隐患": "/pages/hazards/index",
+    "隐患列表": "/pages/hazards/index",
+    "隐患识别": "/pages/hazards/index",
+    "文书": "/pages/documents/index",
+    "文书列表": "/pages/documents/index",
+    "监理文书": "/pages/documents/index",
+    "文书审批": "/pages/documents/index",
+    "台账": "/pages/documents/index?tab=ledger",
+    "查看台账": "/pages/documents/index?tab=ledger",
+    "工作台": "/pages/agent/index",
+    "待办": "/pages/todo/index",
+    "待办任务": "/pages/todo/index",
+    "任务": "/pages/todo/index",
+    "看板": "/pages/dashboard/index",
+    "资料库": "/pages/kb/index",
+    "知识库": "/pages/kb/index",
+    "我的知识库": "/pages/kb/index",
+    "我的资料库": "/pages/kb/index",
+    "知识库管理": "/pages/kb/index",
+    "资料库管理": "/pages/kb/index",
+    "规范查询": "/pages/knowledge/index",
+    # capture 页已删除；拍照/隐患入口收敛到工作台（+ 面板/相机入口）。
+    "拍照识别": "/pages/agent/index",
+    "拍照": "/pages/agent/index",
+    "AI隐患识别": "/pages/agent/index",
+    "我的": "/pages/mine/index",
+    "省统表": "/pages/record-form/choose",
+    PARALLEL_INSPECTION: "/pages/parallel/index",
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+def _draft_context_version(args: dict | None, orig_args: dict | None = None) -> int:
+
+    for source in (args, orig_args):
+        ctx = (source or {}).get("_context") if isinstance(source, dict) else None
+        if isinstance(ctx, dict):
+            try:
+                return int(ctx.get("version") or 0)
+            except (TypeError, ValueError):
+                return 0
+    return 0
+
+
+_PURPOSE_ONLY_WORDS = (
+    "工作记录", "记录工作", "记录一下", "记一下", "一条", "记录", "工作",
+    "帮我", "给我", "请", "整理", "生成", "创建", "新建", "今天", "现场", "的", "吧",
+)
+
+
+
+
+
+
+def is_purpose_only(text: str) -> bool:
+
+    rest = str(text or "").strip()
+    if not rest:
+        return False
+    for word in sorted(_PURPOSE_ONLY_WORDS, key=len, reverse=True):
+        rest = rest.replace(word, "")
+    return not rest.strip()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+_CN_DIGIT_MAP = {"零": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5,
+                 "六": 6, "七": 7, "八": 8, "九": 9}
+_CN_TIME_RE = re.compile(
+    r"([零一二两三四五六七八九十]{1,3})点(半|一刻|三刻|([零一二三四五六七八九十]{1,3})分?)?"
+)
+_PM_HINTS = ("下午", "晚上", "傍晚", "晚")
+
+
+def _cn_num_to_int(text: str) -> int | None:
+
+    if not text:
+        return None
+    if text == "十":
+        return 10
+    if "十" in text:
+        left, _, right = text.partition("十")
+        if (left and left not in _CN_DIGIT_MAP) or (right and right not in _CN_DIGIT_MAP):
+            return None
+        return ( _CN_DIGIT_MAP.get(left, 1) if left else 1) * 10 + (_CN_DIGIT_MAP.get(right, 0) if right else 0)
+    if len(text) == 1 and text in _CN_DIGIT_MAP:
+        return _CN_DIGIT_MAP[text]
+    return None
+
+
+def _cn_time_sub(match: "re.Match[str]") -> str:
+    hour = _cn_num_to_int(match.group(1))
+    if hour is None or hour > 24:
+        return match.group(0)
+    tail = match.group(2) or ""
+    if tail == "半":
+        minute = 30
+    elif tail == "一刻":
+        minute = 15
+    elif tail == "三刻":
+        minute = 45
+    else:
+        minute = (_cn_num_to_int(match.group(3)) if match.group(3) else 0) or 0
+    return f"{hour}:{minute:02d}"
+
+
+def _normalize_time_text(raw: str) -> str:
+
+    text = _CN_TIME_RE.sub(_cn_time_sub, raw)
+    text = re.sub(r"(\d{1,2})点(\d{1,2})分?", lambda m: f"{m.group(1)}:{m.group(2)}", text)
+    text = re.sub(r"(\d{1,2})点半", lambda m: f"{m.group(1)}:30", text)
+    text = re.sub(r"(\d{1,2})点(?![:：\d])", lambda m: f"{m.group(1)}:00", text)
+    return text
+
+
+def _parse_time(value: Any, base: date | None = None) -> datetime | None:
+
+    anchor = base or datetime.now().date()
+    return parse_local_datetime(value, anchor)
+
+
+def _parse_time_range(raw: Any, base: date | None = None) -> tuple[datetime | None, datetime | None]:
+
+    if raw in (None, ""):
+        return None, None
+    text = str(raw).strip()
+    parts = re.split(r"\s*(?:到|至|~|～|—|-)\s*", text)
+    if len(parts) == 2:
+        start = _parse_time(parts[0], base)
+        end = _parse_time(parts[1], base)
+        if start and end:
+            if end <= start:
+                end += timedelta(hours=12)
+            return start, end
+    norm = _normalize_time_text(text)
+    matches = re.findall(r"(\d{1,2})\s*[:：]\s*(\d{1,2})", norm)
+    if len(matches) >= 2:
+        start = _parse_time(f"{matches[0][0]}:{matches[0][1]}", base)
+        end = _parse_time(f"{matches[1][0]}:{matches[1][1]}", base)
+        if start and end:
+            if end <= start:
+                end += timedelta(hours=12)
+            return start, end
+    single = _parse_time(text, base)
+    return single, None
+
+
+
+
+
+# 「先留空」是系统追问话术里明确引导用户说的词（agent.py write_through_next_ask /
+# field_hint 尾部），2026-12-14 前却不在跳过词表里，导致用户照提示说了仍被追问。
+_SKIP_HINTS = ("跳过", "不用补", "不必", "不用了", "略过", "算了",
+               "不补充", "都填了", "不缺", "没有补充", "无照片", "不拍照",
+               "留空", "先留空")
+
+
+
+_COLLECT_HINTS = frozenset({"跳过", "直接创建", "先这样"})
+
+
+def _wants_collect(message: str) -> bool:
+
+    text = (message or "").strip()
+    return any(h in text for h in _COLLECT_HINTS)
+
+
+
+
+
+_NO_ISSUE_HINTS = ("符合要求", "无异常", "没有发现问题", "没有问题", "无问题",
+                   "一切正常", "无隐患", "正常")
+
+
+def _backfill_no_issue(message: str) -> str:
+
+    text = (message or "").strip()
+    if not text:
+        return ""
+    for h in _NO_ISSUE_HINTS:
+        if h in text:
+            return h
+    return ""
+
+
+_ACCEPTANCE_OK_RE = re.compile(r"验收[^，。；,;\n]{0,10}(?:符合|合格|通过)")
+_ACCEPTANCE_NEG_RE = re.compile(
+    r"验收[^，。；,;\n]{0,10}(?:不|未|没)[^，。；,;\n]{0,6}(?:符合|合格|通过)")
+
+
+def _acceptance_confirmed(message: str) -> bool:
+
+    text = str(message or "")
+    if _ACCEPTANCE_NEG_RE.search(text):
+        return False
+    return bool(_ACCEPTANCE_OK_RE.search(text))
+
+
+def _wants_skip(message: str) -> bool:
+    text = (message or "").strip()
+    return any(h in text for h in _SKIP_HINTS)
+
+
+
+
+
+
+
+
+
+
+
+_WRITE_THROUGH_HINTS = (
+    "写入正式记录", "写入验收记录", "写入工作记录", "请写入", "直接写入",
+    "写入记录", "写进记录", "正式写入",
+    "直接建档", "直接保存记录",
+
+    "补充到", "写进", "加进", "填进", "补进",
+
+
+    "整理到工作记录", "整理成工作记录", "整理到记录", "整理成记录",
+    "整理成旁站记录", "整理成验收记录", "整理成巡视记录", "整理成见证记录",
+    "生成工作记录", "就按这些整理", "按这些整理",
+)
+_SHORT_CONCLUSIONS = ("合格", "不合格", "待整改")
+
+
+def wants_write_through(message: str) -> bool:
+
+    text = (message or "").strip()
+    if not text or any(q in text for q in ("？", "?", "吗", "呢")):
+        return False
+    return any(h in text for h in _WRITE_THROUGH_HINTS)
+
+
+def _turn_value(ctx: "ToolContext", key: str) -> Any:
+
+    turn = getattr(ctx, "turn", None)
+    if isinstance(turn, dict) and turn:
+        return turn.get(key)
+    return None
+
+
+def turn_kind(ctx: "ToolContext") -> str:
+    return str(_turn_value(ctx, "kind") or "")
+
+
+def _has_turn(ctx: "ToolContext") -> bool:
+
+    from app.services.agent_request_plan import has_turn_judgement
+
+    return has_turn_judgement(getattr(ctx, "turn", None))
+
+
+def wants_write_through_ctx(ctx: "ToolContext") -> bool:
+
+    if _has_turn(ctx):
+        return bool(_turn_value(ctx, "write_now"))
+    return wants_write_through(ctx.message or "")
+
+
+def stop_optional_ctx(ctx: "ToolContext") -> bool:
+
+    if _has_turn(ctx):
+        return bool(_turn_value(ctx, "stop_optional"))
+    kind = turn_kind(ctx)
+    if kind:
+        return kind == "control"
+    return _wants_skip(ctx.message or "")
+
+
+def short_conclusion(message: str) -> str:
+
+    text = (message or "").strip()
+    return text if text in _SHORT_CONCLUSIONS else ""
+
+
+
+
+
+
+
+
+
+
+
+
+
+def assist_fields(record_type: str, is_weida: bool = False) -> list[dict]:
+
+    form = record_field_spec.form_for_record_type(record_type or "", is_weida)
+    return record_field_spec.ask_fields(form) if form else []
+
+
+def _field_slot(field: dict) -> str:
+
+    return str(field.get("canonical") or field.get("key") or "")
+
+
+
+
+
+
+def _field_value(args: dict, field: dict) -> str:
+
+    arg = field.get("arg")
+    if arg:
+        return str(args.get(arg) or "").strip()
+    extra = args.get(_EXTRA_ARG)
+    if isinstance(extra, dict):
+        slot = _field_slot(field)
+        v = extra.get(slot)
+        if not str(v if v is not None else "").strip():
+            key = field.get("key")
+            if key:
+                v = extra.get(str(key))
+        return str(v if v is not None else "").strip()
+    return ""
+
+
+def _set_field_value(args: dict, field: dict, value: str) -> dict:
+
+    out = dict(args)
+    arg = field.get("arg")
+    if arg:
+        out[arg] = value
+        return out
+    extra = dict(out.get(_EXTRA_ARG) or {})
+    slot = _field_slot(field)
+
+    key = field.get("key")
+    if key and str(key) != slot:
+        extra.pop(str(key), None)
+    extra[slot] = value
+    out[_EXTRA_ARG] = extra
+    return out
+
+
+def apply_canonical_form_fields(args: dict, form: str | None) -> dict:
+
+    if not form:
+        return args
+    out = dict(args or {})
+    for field in record_field_spec.fields_of(form):
+        canonical = str(field.get("canonical") or "")
+        if not canonical or canonical not in out:
+            continue
+        value = str(out.get(canonical) if out.get(canonical) is not None else "").strip()
+        if value and not _field_value(out, field):
+            out = _set_field_value(out, field, value)
+    return out
+
+
+def apply_explicit_user_facts(
+    args: dict,
+    facts: list[dict[str, Any]] | None,
+    form: str | None,
+) -> dict:
+
+    out = dict(args or {})
+    fields = record_field_spec.fields_of(form) if form else []
+    for fact in facts or []:
+        if not isinstance(fact, dict) or fact.get("source") != "user_message_deterministic":
+            continue
+        canonical = str(fact.get("field") or "").strip()
+        value = str(fact.get("value") if fact.get("value") is not None else "").strip()
+        if not canonical or not value:
+            continue
+        out[canonical] = value
+        field = next((item for item in fields if (
+            str(item.get("canonical") or "") == canonical
+            or str(item.get("arg") or "") == canonical
+        )), None)
+        if field:
+            out = _set_field_value(out, field, value)
+    return out
+
+
+def extra_values(args: dict) -> dict:
+
+    extra = args.get(_EXTRA_ARG)
+    if not isinstance(extra, dict):
+        return {}
+    out: dict[str, Any] = {}
+    for k, v in extra.items():
+        if str(v if v is not None else "").strip():
+            out[str(k)] = v
+    return out
+
+
+def _control_for_field(field: dict) -> str:
+
+    table_type = str(field.get("table_type") or "")
+    canonical = str(field.get("canonical") or "")
+    if record_field_spec.options_for(field):
+        return "select"
+    if "日期时间" in table_type or ("时间" in table_type and "日期" not in table_type):
+        return "datetime"
+    if "日期" in table_type:
+        return "date"
+    if "数字" in table_type or "数量" in table_type:
+        return "number"
+    if canonical in ("problems", "treatment", "content", "station_content", "station_process",
+                     "acceptance_basis", "acceptance_content", "remark", "work_content"):
+        return "textarea"
+    if "长" in table_type:
+        return "textarea"
+    return "text"
+
+
+def field_view(field: dict, value: str = "") -> dict:
+    canonical = str(field.get("canonical") or field.get("key") or "")
+    label = str(field.get("label") or canonical)
+    control = _control_for_field(field)
+    return {
+        "name": canonical,
+        "key": str(field.get("key") or canonical),
+        "canonical": canonical,
+        "definition_source": "record_field_spec",
+        "label": label,
+        "control": control,
+        "required": bool(field.get("required")),
+        "value": value,
+        "options": record_field_spec.options_for(field),
+        "placeholder": f"请输入{label}" if control in ("text", "number", "datetime") else "",
+        "hint": record_field_spec.QUESTION_OVERRIDES.get(canonical, ""),
+        "section": str(field.get("section") or ""),
+    }
+
+
+def missing_field_views(args: dict, form: str | None) -> list[dict]:
+
+    if not form:
+        return []
+    views: list[dict] = []
+    for field in record_field_spec.ask_fields(form):
+        if field.get("canonical") in ("start_time", "end_time"):
+            filled = _time_filled(args, field)
+        else:
+            filled = bool(_field_value(args, field))
+        if not filled:
+            views.append(field_view(field))
+    views.sort(key=lambda item: 0 if item["required"] else 1)
+    return views
+
+
+def filled_field_views(args: dict, form: str | None) -> list[dict]:
+
+    if not form:
+        return []
+    out: list[dict] = []
+    for field in record_field_spec.ask_fields(form):
+        value = _field_value(args, field)
+        if not value and field.get("canonical") in ("start_time", "end_time"):
+            value = str(args.get("inspection_time") or "")
+        if value:
+            out.append({"label": str(field.get("label") or field.get("canonical") or ""), "value": value})
+    return out
+
+
+def apply_form_values(args: dict, form: str | None, values: dict | None) -> dict:
+
+    out = dict(args or {})
+    if not isinstance(values, dict):
+        return out
+    lookup: dict[str, dict] = {}
+    for field in record_field_spec.fields_of(form) if form else []:
+        for key in (field.get("canonical"), field.get("key"), field.get("arg"),
+                    field.get("label"), field.get("raw_label")):
+            if key:
+                lookup.setdefault(str(key), field)
+    for name, raw in values.items():
+        value = str(raw if raw is not None else "").strip()
+        if not value:
+            continue
+        key = str(name)
+        if key == "record_type":
+            out["record_type"] = value
+            continue
+        field = lookup.get(key)
+        if field:
+            out = _set_field_value(out, field, value)
+        else:
+            out[key] = value
+    return out
+
+
+
+
+
+
+
+_ACCEPT_CANDS_KEY = "_accept_cands"
+_ACCEPT_CANDS_ORDER = "_accept_cands_order"
+_ACCEPT_FORM_CACHE: dict | None = None
+
+_ACCEPTANCE_TYPES = (
+    "隐蔽工程", "检验批", "进场验收",
+    "分项工程验收", "分部工程验收", "单位工程验收",
+    "竣工验收", "预验收", "分项分部",
+)
+
+
+
+
+
+
+
+
+
+
+
+
+
+def _aat_find_entry(division: str, keyproc: str):
+
+    from app.services import acceptance_ask_together as _aat
+    return _aat.find_entry(division, keyproc)
+
+
+def _aat_already_asked(args: dict | None, match: dict | None) -> bool:
+
+    asked = (args or {}).get("_acceptance_asked")
+    if not (asked and isinstance(asked, dict) and match):
+        return False
+    return (str(asked.get("div") or "") == str(match.get("div") or "")
+            and str(asked.get("item") or "") == str(match.get("item") or ""))
+
+
+async def _aat_aggregate_reply(items, user_reply):
+    from app.services import acceptance_ask_together as _aat
+    return await _aat.aggregate_reply(items, user_reply)
+
+
+def _aat_generate_conclusion(aggregated):
+    from app.services import acceptance_ask_together as _aat
+    return _aat.generate_conclusion(aggregated)
+
+
+def _aat_generate_self_check_conclusion(aggregated):
+    from app.services import acceptance_ask_together as _aat
+    return _aat.generate_self_check_conclusion(aggregated)
+
+
+def _set_field_persist(orig_args: dict, args: dict, field: dict, value: str) -> dict:
+
+    args = _set_field_value(args, field, value)
+    arg = field.get("arg")
+    if arg:
+        orig_args[arg] = value
+    else:
+        extra = dict(orig_args.get(_EXTRA_ARG) or {})
+        extra[_field_slot(field)] = value
+        orig_args[_EXTRA_ARG] = extra
+    return args
+
+
+def _looks_like_reply(text: str) -> bool:
+
+    if not text:
+        return False
+    cues = ("符合", "不符合", "不适用", "合格", "不合格", "无异常", "无问题",
+            "没问题", "已", "都", "全部", "均", "通过", "正常", "一致", "满足",
+            "达到", "ok", "OK", "可以", "验收合格")
+    if any(c in text for c in cues):
+        return True
+    if re.search(r"[①②③④⑤⑥⑦⑧⑨⑩]", text):
+        return True
+    request_cues = ("记一条", "新建", "创建", "帮我记", "我要记", "记录一条", "再记一条")
+    if any(r in text for r in request_cues):
+        return False
+    return True
+
+
+def _acceptance_type_from_entry(entry: dict) -> str:
+
+    s = f"{entry.get('分部工程', '')} {entry.get('关键工序_关键部位', '')}"
+    if any(k in s for k in ("进场", "材料", "设备", "构配件")):
+        return "进场验收"
+    if "隐蔽" in s:
+        return "隐蔽工程"
+
+    return ""
+
+
+_INQUIRY_CONTENT_MARKERS = ("是否", "这项符合吗", "符合吗？", "符合吗?", "吗？", "吗?")
+_ACCEPTANCE_CONCLUSION_MARKERS = ("—— 符合", "—— 不符合", "—— 不适用")
+
+
+def _is_inquiry_style_content(text) -> bool:
+
+    s = str(text or "").strip()
+    if not s:
+        return False
+    if any(m in s for m in _ACCEPTANCE_CONCLUSION_MARKERS):
+        return False
+    return any(m in s for m in _INQUIRY_CONTENT_MARKERS)
+
+
+def _rule_aggregate_acceptance(items: list[str], reply_text: str) -> list[dict] | None:
+
+    s = str(reply_text or "").strip()
+    if not s or not items:
+        return None
+    if re.search(r"不符合|不合格|不通过|有问题|异常|整改", s):
+        return None
+    if re.search(r"都符合|全部符合|均符合|全都符合|都合格|全部合格|都行|没问题|"
+                 r"无异常|符合要求|可以|通过|OK|ok", s):
+        return [{"item_index": i, "conclusion": "符合", "note": ""}
+                for i in range(1, len(items) + 1)]
+    return None
+
+
+def _build_acceptance_content(entry: dict, aggregated: list[dict]) -> str:
+
+    originals = entry.get("验收要点_原文") or []
+    n = len(aggregated)
+    head = (f"【{entry.get('分部工程', '')} — {entry.get('关键工序_关键部位', '')}】"
+            f"验收内容（共 {n} 项，系统按询问项逐项归集）：")
+    lines = [head]
+    for a in aggregated:
+        idx = a.get("item_index")
+        orig = (originals[idx - 1]
+                if isinstance(idx, int) and 1 <= idx <= len(originals) else f"第{idx}项")
+        note = (f"（{a.get('note') or ''}）" if a.get("note") else "")
+        lines.append(f"{idx}、{orig} —— {a.get('conclusion')}{note}")
+    return "\n".join(lines)
+
+
+def _acceptance_content_field() -> dict | None:
+
+    global _ACCEPT_FORM_CACHE
+    if _ACCEPT_FORM_CACHE is None:
+        form = record_field_spec.FORMS.get("acceptance_record") or {}
+        _ACCEPT_FORM_CACHE = form.get("fields") or []
+    for f in _ACCEPT_FORM_CACHE:
+        if f.get("canonical") == "acceptance_content":
+            return f
+    return None
+
+
+def _acceptance_type_field() -> dict | None:
+
+    global _ACCEPT_FORM_CACHE
+    if _ACCEPT_FORM_CACHE is None:
+        form = record_field_spec.FORMS.get("acceptance_record") or {}
+        _ACCEPT_FORM_CACHE = form.get("fields") or []
+    for f in _ACCEPT_FORM_CACHE:
+        if f.get("canonical") == "acceptance_type":
+            return f
+    return None
+
+
+def _acceptance_candidates(query: str, limit: int = 4,
+                           prefer_kind: str | None = None) -> list[dict]:
+
+    # 2026-12-08 ⑦ 层级消歧：查询带分支词（桥梁/顶管/路基…）时先裁剪到对应
+    # 分支；无上下文或裁不动时 narrow_hits 原样返回，行为与旧版一致。
+    hits = acceptance_checklists.search(query or "", limit=100,
+                                        prefer_kind=prefer_kind)
+    hits, _ctx = acceptance_hierarchy.narrow_hits(query or "", hits)
+    if prefer_kind:
+        return hits[:limit]
+    if not hits:
+        return []
+    tail = limit // 2
+    fang = [h for h in hits if h["kind"] == "房建"][: max(tail, 1)]
+    shi = [h for h in hits if h["kind"] == "市政"][: max(tail, 1)]
+    out: list[dict] = []
+    for i in range(max(len(fang), len(shi))):
+        if i < len(fang):
+            out.append(fang[i])
+        if i < len(shi):
+            out.append(shi[i])
+    return out[:limit]
+
+
+def _acceptance_query(section: str, content: str, location: str, message: str) -> str:
+
+    pieces = [x for x in (section, content, location) if str(x or "").strip()]
+    if pieces:
+        return " ".join(str(p).strip() for p in pieces).strip()
+    text = str(message or "").strip()
+    for lead in ("记一条", "新建一条", "帮我记", "我要记", "记录一条"):
+        if text.startswith(lead):
+            text = text[len(lead):].strip()
+            break
+
+    lead_re = re.compile(r"^(?:验收|检验|检查|巡查|巡视|隐蔽|关键工序|工序|部位)(?:[：:，,、\s]*)?")
+    for _ in range(3):
+        text = lead_re.sub("", text, count=1).strip()
+        if not text or not lead_re.match(text):
+            break
+    return text[:80]
+
+
+def _acceptance_resolve(value: Any, cands: list[dict] | None = None) -> dict | None:
+
+    v = str(value if value is not None else "").strip()
+    if not v:
+        return None
+    cands = list(cands or [])
+
+    m0 = re.match(r"^\s*[\[\(（]?\s*(房建|市政)\s*[\]\)）]?\s*", v)
+    v_pref = m0.group(1) if m0 else None
+    if m0:
+        v = v[m0.end():].strip()
+
+    m = re.fullmatch(r"(?:第)?(\d{1,3})(?:条|项)?", v)
+    if m:
+        idx = int(m.group(1))
+        if v_pref:
+            sub = [c for c in cands if c.get("kind") == v_pref]
+            if 1 <= idx <= len(sub):
+                return sub[idx - 1]
+            return None
+        if 1 <= idx <= len(cands):
+            return cands[idx - 1]
+        return None
+
+    m2 = re.match(r"^\s*(\d{1,3})\s*[.、．)\]]?\s*(.*)$", v)
+    if m2:
+        idx, rest = int(m2.group(1)), m2.group(2).strip()
+        if 1 <= idx <= len(cands):
+            cand = cands[idx - 1]
+
+            if v_pref and cand.get("kind") != v_pref:
+                sub = [c for c in cands if c.get("kind") == v_pref]
+                if 1 <= idx <= len(sub):
+                    return sub[idx - 1]
+            return cand or None
+        return None
+
+    direct = acceptance_hierarchy.strong_match_hier(v)
+    if direct:
+        return direct
+    hits = acceptance_checklists.search(v, limit=5)
+    for h in hits:
+        if h["item"] == v or v in h["points"] or h["points"] == v:
+            return h
+    if len(hits) == 1:
+        return hits[0]
+    return None
+
+
+def _acceptance_resolve_candidates(value: Any) -> dict | None:
+
+    v = str(value if value is not None else "").strip()
+    if not v:
+        return None
+    return _acceptance_resolve(v.split("（")[0])
+
+
+def _acceptance_hide_candidates(args: dict, cands: list[dict]) -> dict:
+
+    out = dict(args)
+    order = [str(c.get("item") or "") for c in cands]
+    out[_ACCEPT_CANDS_KEY] = {
+        str(c.get("item") or ""): {
+            "kind": str(c.get("kind") or ""),
+            "no": str(c.get("no") or ""),
+            "unit": str(c.get("unit") or ""),
+            "div": str(c.get("div") or ""),
+            "points": str(c.get("points") or ""),
+        }
+        for c in cands
+    }
+    out[_ACCEPT_CANDS_ORDER] = order
+    return out
+
+
+def _acceptance_cands_from_args(args: dict) -> list[dict]:
+
+    meta = args.get(_ACCEPT_CANDS_KEY) or {}
+    order = args.get(_ACCEPT_CANDS_ORDER) or []
+    if not isinstance(meta, dict) or not isinstance(order, list):
+        return []
+    out: list[dict] = []
+    for item in order:
+        m = meta.get(str(item))
+        if isinstance(m, dict) and m.get("points"):
+            out.append({
+                "no": str(m.get("no") or ""),
+                "div": str(m.get("div") or ""),
+                "item": str(item),
+                "points": str(m.get("points") or ""),
+            })
+    return out
+
+
+
+_PROJECT_KIND_WORDS = {
+    "市政": ("市政", "道路", "桥梁", "隧道", "盾构", "管廊", "轨道", "道桥",
+             "管网", "管线", "排水", "供水", "燃气", "路灯", "污水处理", "水厂",
+             "绿化带", "人行道", "广场", "园建", "雨污", "海绵城市", "交通"),
+    "房建": ("住宅", "小区", "大厦", "楼", "厂房", "公寓", "宿舍", "学校",
+             "医院", "商场", "酒店", "公建", "写字楼", "塔楼", "裙房", "地下车库",
+             "幼儿园", "图书馆", "体育馆", "养老"),
+}
+
+
+def _project_kind_from(project) -> str | None:
+
+    if project is not None:
+        explicit = str(getattr(project, "eng_type", "") or "").strip()
+        if explicit in ("房建", "市政"):
+            return explicit
+    pname = ""
+    if project is not None:
+        pname = " ".join(x for x in (
+            str(getattr(project, "name", "") or ""),
+            str(getattr(project, "description", "") or ""),
+        ) if x)
+    if not pname.strip():
+        return None
+    score: dict[str, int] = {}
+    for kind, words in _PROJECT_KIND_WORDS.items():
+        score[kind] = sum(1 for w in words if w in pname)
+    if score.get("市政", 0) > 0 and score["市政"] > score.get("房建", 0):
+        return "市政"
+    if score.get("房建", 0) > 0 and score["房建"] > score.get("市政", 0):
+        return "房建"
+
+    return None
+
+
+def _kind_from_text(text: str) -> str | None:
+
+    t = str(text or "")
+    if not t.strip():
+        return None
+    score: dict[str, int] = {}
+    for kind, words in _PROJECT_KIND_WORDS.items():
+        score[kind] = sum(1 for w in words if w in t)
+    if score.get("市政", 0) > score.get("房建", 0):
+        return "市政"
+    if score.get("房建", 0) > score.get("市政", 0):
+        return "房建"
+    return None
+
+
+def _acceptance_prefer_kind(ctx) -> str | None:
+
+    return _project_kind_from(ctx.project) or _kind_from_text(
+        " ".join(x for x in (str(ctx.message or ""), str(ctx.material or "")) if x)
+    )
+
+
+def _time_filled(args: dict, field: dict) -> bool:
+
+    arg = field.get("arg")
+    if arg and str(args.get(arg) or "").strip():
+        return True
+    return bool(str(args.get("inspection_time") or "").strip())
+
+
+def _is_weida(record_type: str, args: dict, message: str) -> bool:
+
+    if str(args.get("hazard_type") or args.get("hazard_name") or "").strip():
+        return True
+    return (record_type == INSPECTION
+            and any(k in (message or "") for k in ("危大", "危险性较大")))
+
+
+def ask_hint(draft_args: dict | None, missing: list | None) -> str:
+
+    labels = [str(x) for x in (missing or [])]
+    if not labels:
+        return "无"
+    record_type = _norm_record_type(str((draft_args or {}).get("record_type") or "")) or ""
+    form = record_field_spec.form_for_record_type(
+        record_type, _is_weida(record_type, draft_args or {}, ""))
+    if not form:
+        return "、".join(labels)
+    lookup = record_field_spec.label_to_field(form)
+    parts: list[str] = []
+    for label in labels:
+        field = lookup.get(label)
+        if not field:
+            parts.append(label)
+        elif field.get("arg"):
+            parts.append(f"{label} → 参数 {field['arg']}")
+        else:
+            slot = field.get("canonical") or field.get("key")
+            parts.append(f'{label} → extra_fields["{slot}"]')
+    return "；".join(parts)
+
+
+def supplement_hits(extra: dict, draft_args: dict | None, missing: list | None) -> bool:
+
+    labels = [str(x) for x in (missing or [])]
+    if not labels or not extra:
+        return False
+    if any(str(k) in labels for k in extra):
+        return True
+    if _EXTRA_ARG in extra:
+        return True
+    record_type = _norm_record_type(str((draft_args or {}).get("record_type") or "")) or ""
+    form = record_field_spec.form_for_record_type(
+        record_type, _is_weida(record_type, draft_args or {}, ""))
+    if not form:
+        return False
+    for f in record_field_spec.ask_fields(form):
+        arg = f.get("arg")
+        if arg and arg in extra and str(f.get("label")) in labels:
+            return True
+    return False
+
+
+def refill_missing_from_message(args: dict, missing_labels: list | None,
+                                message: str) -> dict | None:
+
+    text = (message or "").strip()
+    if not text or _wants_collect(text) or any(h in text for h in ("？", "?")):
+        return None
+
+
+    if any(h in text for h in ("已经说", "说过了", "不是说了", "怎么又", "又问")):
+        return None
+
+
+
+
+    from app.services.record_fields import is_instruction_only
+    if is_instruction_only(text):
+        return None
+
+
+    if args.get("_acceptance_ask_state"):
+        return None
+    record_type = _norm_record_type(str(args.get("record_type") or "")) or ""
+    form = record_field_spec.form_for_record_type(
+        record_type, _is_weida(record_type, args, message))
+    if not form:
+        return None
+    lookup = record_field_spec.label_to_field(form)
+    for label in missing_labels or []:
+        field = lookup.get(str(label))
+        if not field:
+            continue
+        if field.get("canonical") in ("start_time", "end_time"):
+            continue
+
+
+        if field.get("canonical") in ("weather", "temperature"):
+            continue
+
+
+
+
+        if (str(field.get("canonical") or "").find("photo") >= 0
+                or str(field.get("key") or "").find("photo") >= 0
+                or "照片" in str(field.get("label") or "")):
+            continue
+        if _field_value(args, field):
+            continue
+        return _set_field_value(args, field, text[:120])
+    return None
+
+
+
+
+
+
+
+
+def _reconstruct_signals_from_material(material: str, n_images: int) -> list[dict]:
+
+    from app.services.agent_vision_signals import parse_material_signals
+    try:
+        return parse_material_signals(material, n_images)
+    except Exception as exc:
+        import logging
+        logging.getLogger(__name__).warning("material→signals 重建失败（降级为无信号）: %s", exc)
+        return []
+
+
+async def _maybe_handle_multi_image_split(ctx: "ToolContext", args: dict, orig_args: dict) -> dict | None:
+
+
+
+
+
+
+    if args.get("_no_multi_split"):
+        return None
+
+
+    pending = args.get("_agent_pending_split")
+    logger.info("[多图分组调试] 工具层入口: has_pending_split=%s pending_groups=%d args.record_type=%s images=%d is_confirm=%s",
+                 bool(pending and pending.get("groups")),
+                 len((pending or {}).get("groups") or []),
+                 args.get("record_type"),
+                 len(ctx.images or []),
+                 multi_image_split.is_confirm(ctx.message))
+    if isinstance(pending, dict) and pending.get("groups"):
+        groups = [_group_from_dict(g) for g in pending["groups"]]
+        if multi_image_split.is_confirm(ctx.message):
+            logger.info("[多图分组调试] ✅ 确认轮 → 走 _create_split_records, %d groups", len(groups))
+            return await _create_split_records(ctx, groups)
+        logger.info("[多图分组调试] ⏳ 分组方案已带过来但本轮没说确认词(%r), 保持 need_more", ctx.message)
+        return _split_need_more(groups)
+
+    images = [str(u).strip() for u in (ctx.images or []) if str(u).strip()]
+    if not images:
+        return None
+    signals = list(getattr(ctx, "image_signals", None) or [])
+
+
+
+
+    if not signals and len(images) >= 2 and getattr(ctx, "material", None):
+        recon = _reconstruct_signals_from_material(ctx.material, len(images))
+        if recon:
+            signals = recon
+            try:
+                ctx.image_signals = signals
+            except Exception:
+                pass
+
+    if signals:
+        groups = multi_image_split.group_images(images, signals)
+        if len(groups) > 1:
+            plan = {"groups": [_group_to_dict(g) for g in groups], "source": "vision"}
+            args["_agent_pending_split"] = plan
+            orig_args["_agent_pending_split"] = plan
+            logger.info("[多图分组调试] vision分组写入 _agent_pending_split: %d groups, args has key=%s",
+                         len(groups), "_agent_pending_split" in args)
+            return _split_need_more(groups, getattr(ctx, "material", None), len(images))
+
+
+
+    model_groups = _parse_model_image_groups(args.get("image_groups"), images, signals)
+    if model_groups:
+        if len(model_groups) <= 1:
+            return None
+        plan = {"groups": [_group_to_dict(g) for g in model_groups], "source": "model_watermark"}
+        args["_agent_pending_split"] = plan
+        orig_args["_agent_pending_split"] = plan
+        logger.info("[多图分组调试] 首次分组写入 _agent_pending_split: %d groups, args has key after write=%s",
+                     len(model_groups), "_agent_pending_split" in args)
+        return _split_need_more(model_groups, getattr(ctx, "material", None), len(images))
+
+    return None
+
+
+def _norm_split_record_type(value) -> str | None:
+
+    raw = str(value or "").strip()
+    if not raw:
+        return None
+    canonical = _norm_record_type(raw)
+    if canonical:
+        return canonical
+    alias = {
+        "巡查": INSPECTION, "巡视检查": INSPECTION,
+        "材料": WITNESS, "材料单据": WITNESS, "取样": WITNESS, "送检": WITNESS,
+        "举牌": ACCEPTANCE, "隐蔽": ACCEPTANCE,
+        "平行": PARALLEL_INSPECTION,
+    }
+    for k, v in alias.items():
+        if k in raw:
+            return v
+    return PENDING
+
+
+def _parse_model_image_groups(raw, images: list, signals: list | None = None) -> list | None:
+
+    if not isinstance(raw, list) or not raw:
+        return None
+    buckets: dict[str, "multi_image_split.ImageGroup"] = {}
+    order: list[str] = []
+    for item in raw:
+        if not isinstance(item, dict):
+            continue
+        rtype = _norm_split_record_type(item.get("record_type"))
+        if not rtype:
+            continue
+        idxs = item.get("image_indices") or item.get("images") or []
+        urls: list[str] = []
+        for ix in idxs:
+            if isinstance(ix, str) and ix.strip().lower().startswith("http"):
+                u = ix.strip()
+                if u:
+                    urls.append(u)
+                continue
+            try:
+                i = int(ix) - 1
+            except (TypeError, ValueError):
+                continue
+            if 0 <= i < len(images):
+                urls.append(images[i])
+        urls = [u for u in urls if u]
+        if not urls:
+            continue
+        grp = buckets.get(rtype)
+        if grp is None:
+            grp = multi_image_split.ImageGroup(record_type=rtype, images=[], hints=[], wm=[])
+            buckets[rtype] = grp
+            order.append(rtype)
+        for u in urls:
+            if u in grp.images:
+                continue
+            grp.images.append(u)
+            wm = {}
+            sig = None
+
+            try:
+                i = images.index(u)
+                sig = (signals or [])[i] if i < len(signals or []) else None
+            except (ValueError, IndexError):
+                sig = None
+            if isinstance(sig, dict):
+                sig = dict(sig)
+
+
+                tail: dict = {}
+                raw_content = str(sig.get("content") or "")
+                if raw_content and multi_image_split.looks_like_watermark_tail(raw_content):
+                    cleaned, tail = multi_image_split.split_hint(raw_content)
+                    if cleaned:
+                        sig["content"] = cleaned
+                for key, value in tail.items():
+                    if not str(sig.get(key) or "").strip():
+                        sig[key] = value
+                wm = {
+                    "section": str(sig.get("section") or "").strip(),
+                    "taken_at": str(sig.get("taken_at") or "").strip(),
+                    "project_name": str(sig.get("project_name") or "").strip(),
+                    "weather": str(sig.get("weather") or "").strip(),
+                    "person": str(sig.get("person") or sig.get("inspector") or "").strip(),
+
+                    "contact": str(sig.get("contact") or "").strip(),
+                    "location": str(sig.get("location") or "").strip(),
+                    "org": str(sig.get("org") or "").strip(),
+                }
+
+
+                hint = multi_image_split.clean_hint(str(sig.get("content") or ""))
+                if hint and hint not in grp.hints:
+                    grp.hints.append(hint)
+            grp.wm.append(wm)
+    if not buckets:
+        return None
+    result = [buckets[r] for r in order if r != PENDING]
+    if buckets.get(PENDING):
+        result.append(buckets[PENDING])
+    return result
+
+
+def _group_to_dict(g: "multi_image_split.ImageGroup") -> dict:
+    return {
+        "record_type": g.record_type,
+        "images": list(g.images),
+        "hints": list(g.hints),
+        "wm": [dict(x) for x in (g.wm or [])],
+    }
+
+
+def _group_from_dict(d: dict) -> "multi_image_split.ImageGroup":
+    return multi_image_split.ImageGroup(
+        record_type=str(d.get("record_type") or ""),
+        images=[str(x) for x in (d.get("images") or [])],
+        hints=[str(x) for x in (d.get("hints") or [])],
+        wm=[dict(x) for x in (d.get("wm") or [])],
+    )
+
+
+def _split_need_more(groups, material: str | None = None, n_images: int = 0) -> dict:
+    summary = multi_image_split.summarize(groups)
+
+
+
+
+
+
+    lines: list[str] = []
+
+
+
+    reply = ("已读到照片水印，日期、地点、部位等已自动填入记录栏位"
+             "（具体值可在草稿中核对）。\n" + summary)
+
+
+
+
+    try:
+        _confirm = split_record_confirm.build_type_confirmation(
+            groups, display=_split_record_display_name, stage="plan")
+    except Exception:
+        logger.debug("split type confirmation failed", exc_info=True)
+        _confirm = ""
+    if _confirm:
+        reply += "\n\n" + _confirm
+    return {
+        "ok": False,
+        "reply": reply,
+        "card": None, "cards": [], "actions": [],
+        "need_more": ["分组确认"],
+
+
+
+        "chips": ["确认生成"],
+
+
+        "ask_block": {"type": "multi_image_split", "summary": summary,
+                      "watermark_lines": lines,
+                      "type_confirmation": _confirm},
+        "options": {}, "undo": None, "data": {},
+    }
+
+
+def _split_watermark_fields(wms: list) -> tuple:
+
+    _DATE_PREFIX = re.compile(r"(\d{4})[.\-/年](\d{1,2})[.\-/月](\d{1,2})")
+
+
+
+    _TIME_SUFFIX = re.compile(r"(\d{1,2})\s*[:：时]\s*(\d{2})")
+    sections: list[str] = []
+    dates: list = []
+    start_dts: list[datetime] = []
+    weather = ""
+    persons: list[str] = []
+
+
+    contacts: list[str] = []
+    locations: list[str] = []
+    orgs: list[str] = []
+    for w in wms or []:
+        if not isinstance(w, dict):
+            continue
+        s = str(w.get("section") or "").strip()
+        if s and s not in sections:
+            sections.append(s)
+        t = str(w.get("taken_at") or "").strip()
+        if t:
+
+            dm = _DATE_PREFIX.search(t)
+            p = _parse_date(dm.group(0) if dm else t)
+            if p and p not in dates:
+                dates.append(p)
+
+            tm = _TIME_SUFFIX.search(t)
+            if p and tm:
+                hour, minute = int(tm.group(1)), int(tm.group(2))
+                if hour <= 23 and minute <= 59:
+                    try:
+                        start_dts.append(datetime(p.year, p.month, p.day, hour, minute))
+                    except ValueError:
+                        pass
+        wt = str(w.get("weather") or "").strip()
+        if wt and not weather:
+            weather = wt
+        ps = str(w.get("person") or "").strip()
+        if ps and ps not in persons:
+            persons.append(ps)
+        for bucket, key in ((contacts, "contact"), (locations, "location"), (orgs, "org")):
+            val = str(w.get(key) or "").strip()
+
+
+
+            if key == "location":
+                val = multi_image_split.clean_location(val)
+            if val and val not in bucket:
+                bucket.append(val)
+    section = " / ".join(sections) if sections else None
+    rec_date = min(dates) if dates else datetime.now().date()
+    return {
+        "section": section,
+        "date": rec_date,
+
+        "start_dt": min(start_dts) if start_dts else None,
+        "weather": weather or None,
+        "persons": persons,
+        "contacts": contacts,
+        "locations": locations,
+        "orgs": orgs,
+    }
+
+
+
+
+_SPLIT_RECORD_DISPLAY = {
+    INSPECTION: "巡视检查记录",
+    STATION: "旁站监理记录",
+    ACCEPTANCE: "验收记录",
+    WITNESS: "见证取样记录",
+    PARALLEL_INSPECTION: "平行检验记录",
+}
+
+
+def _split_record_display_name(rtype: str) -> str:
+    return _SPLIT_RECORD_DISPLAY.get(rtype) or f"{rtype}记录"
+
+
+
+_ROLE_ONLY_NAMES = {
+    "监理", "监理员", "监理工程师", "专业监理工程师", "总监理工程师", "总监",
+    "总监代表", "项目经理", "施工员", "安全员", "质检员", "取样员", "见证员",
+    "甲方", "业主", "建设单位",
+}
+
+
+def _inspector_name(persons, fallback: str) -> str:
+
+    for person in persons or ():
+        name = str(person or "").strip()
+        if name and name not in _ROLE_ONLY_NAMES and 2 <= len(name) <= 6:
+            return name
+    return str(fallback or "").strip()
+
+
+async def _create_split_records(ctx: "ToolContext", groups: list) -> dict:
+
+    created: list[tuple[str, WorkRecord, list[str]]] = []
+
+    # 2026-12-08 ④：验收组逐组经 rerank 仲裁解析要点，identified→(proc,points)|None
+    # 的映射传给 build_type_confirmation，回执与落库同源（rerank 后不漂移）。
+    _pts_maps: dict[str, tuple[str, list[str]] | None] = {}
+
+
+
+    _mk = (ctx.message or "").strip()
+
+    _project_name = str(getattr(getattr(ctx, "project", None), "name", "") or "").strip()
+
+    _author_name = str(
+        getattr(ctx.user, "real_name", "") or getattr(ctx.user, "username", "") or ""
+    ).strip()
+    for g in groups:
+        rtype = g.record_type
+        photos = [str(u).strip() for u in g.images if str(u).strip()]
+        if not photos:
+            continue
+        is_witness = (rtype == WITNESS)
+
+
+        wms = list(getattr(g, "wm", None) or [])
+        wm_fields = _split_watermark_fields(wms)
+        content = _split_content(
+            g, rtype, project_name=_project_name, orgs=wm_fields["orgs"])
+
+
+
+
+        acc_points = None
+        acc_type = ""
+        if rtype == ACCEPTANCE:
+            try:
+                acc_points, _pts_map_g = await split_record_confirm.resolve_acceptance_points([g])
+                if _pts_map_g:
+                    _pts_maps.update(_pts_map_g)
+            except Exception:
+                logger.debug("acceptance points for split record failed", exc_info=True)
+
+
+            acc_src = " ".join(
+                str(x or "") for x in (
+                    (acc_points or {}).get("identified"),
+                    (acc_points or {}).get("procedure"),
+                    content,
+                )
+            )
+            acc_type = _infer_acceptance_type(acc_src)
+
+
+
+        _acc_ok = bool(rtype == ACCEPTANCE and _acceptance_confirmed(_mk))
+        acc_formal = ""
+        if _acc_ok and acc_points:
+            acc_formal = split_record_confirm.build_acceptance_content_from_points(acc_points)
+            if acc_formal:
+                acc_points["confirmed"] = True
+
+
+        split_date = wm_fields["date"]
+        rec = WorkRecord(
+            record_type=rtype,
+            status=WorkRecordStatus.DRAFT.value,
+            creator_id=ctx.user.id,
+            project_id=ctx.project_id,
+            record_date=split_date,
+            section=(wm_fields["section"][:128] if wm_fields["section"] else None),
+
+
+
+
+
+            location=((" / ".join(wm_fields["locations"]))[:256] if wm_fields["locations"] else None),
+            weather=(wm_fields["weather"][:16] if wm_fields["weather"] else None),
+            inspection_photos=(None if is_witness else photos),
+            witness_photos=(photos if is_witness else None),
+            work_content=(content[:2000] if content else None),
+            content_json={
+                "source": "agent_multi_image_split",
+                "photo_count": len(photos),
+                "auto_classified": True,
+
+
+                "watermark": [w for w in wms if isinstance(w, dict)],
+                **({"watermark_person": wm_fields["persons"]} if wm_fields["persons"] else {}),
+
+                **({"watermark_contact": wm_fields["contacts"]} if wm_fields["contacts"] else {}),
+                **({"watermark_location": wm_fields["locations"]} if wm_fields["locations"] else {}),
+                **({"watermark_org": wm_fields["orgs"]} if wm_fields["orgs"] else {}),
+
+                **({"acceptance_points": acc_points} if acc_points else {}),
+
+                **({"acceptance_content": acc_formal} if acc_formal else {}),
+
+                **({"acceptance_type": acc_type} if acc_type else {}),
+
+
+                **({"self_check_conclusion": "施工单位自检合格"} if rtype == ACCEPTANCE else {}),
+
+
+                **({"supervision_conclusion": "验收合格，同意进入下道工序。"}
+                   if _acc_ok else {}),
+
+
+
+                **({"inspector": _inspector_name(wm_fields["persons"], _author_name)}
+                   if rtype in (INSPECTION, STATION)
+                   and _inspector_name(wm_fields["persons"], _author_name) else {}),
+
+
+                **({"qa_onsite": "是", "self_check": "是"} if rtype == STATION else {}),
+            },
+        )
+
+
+
+        start_dt = wm_fields.get("start_dt")
+        if isinstance(start_dt, datetime):
+            if rtype == STATION:
+                rec.station_start_time = start_dt
+            else:
+                rec.inspection_start_time = start_dt
+
+
+
+        if rtype in (INSPECTION, STATION):
+            prob = _backfill_no_issue(_mk)
+            if prob and prob != str(getattr(rec, "problems", "") or "").strip():
+                rec.problems = prob[:2000]
+        ctx.db.add(rec)
+        created.append((rtype, rec, photos))
+
+    if not created:
+        return _ok("没有可建的记录。")
+
+    await ctx.db.flush()
+    for rtype, rec, photos in created:
+        await _audit(ctx.db, ctx.user, "agent_write", {
+            "tool": "create_work_record", "entity": "work_record", "id": rec.id,
+            "split": True, "record_type": rtype,
+        })
+    await ctx.db.commit()
+
+    cards = [{
+        "kind": "work_record", "id": rec.id, "title": _split_record_display_name(rtype),
+        "sub": f"{len(photos)}张照片", "status": rec.status,
+        "time": str(rec.record_date),
+    } for rtype, rec, photos in created]
+
+    lines = ["已按分组创建以下记录："]
+    for rtype, rec, photos in created:
+        lines.append(f"· {_split_record_display_name(rtype)} #{rec.id}（{len(photos)}张照片）")
+
+    _loc_filled = sum(1 for _t, rec, _p in created if rec.location)
+    lines.append(
+        "施工部位、业务日期已按各张照片水印自动填入。"
+        + (f"具体位置也已按水印自动填入（{_loc_filled}/{len(created)}条）。" if _loc_filled else "")
+    )
+
+
+
+    filled_by_type: dict[str, set[str]] = {}
+    written_lines: list[str] = []
+    for rtype, rec, _photos in created:
+        cj = rec.content_json or {}
+        filled = filled_by_type.setdefault(rtype, set())
+        if rec.section:
+            filled.add("section")
+        if rec.location:
+            filled.add("location")
+        if rec.work_content:
+            filled.update({"content", "work_content"})
+        if rec.problems:
+            filled.add("problems")
+        if rec.treatment:
+            filled.add("treatment")
+        if rec.inspection_start_time or rec.station_start_time:
+            filled.add("start_time")
+        if rec.inspection_end_time or rec.station_end_time:
+            filled.add("end_time")
+        if rec.inspection_photos or rec.witness_photos:
+            filled.add("photo")
+        for key in ("acceptance_type", "acceptance_content",
+                    "self_check_conclusion", "supervision_conclusion"):
+            if str(cj.get(key) or "").strip():
+                filled.add(key)
+
+        parts: list[str] = []
+        if rtype in (INSPECTION, STATION) and str(rec.problems or "").strip():
+            parts.append(f"问题及处理情况：{rec.problems}")
+        if rtype == ACCEPTANCE:
+            if str(cj.get("acceptance_type") or "").strip():
+                parts.append(f"验收类型：{cj['acceptance_type']}")
+            if str(cj.get("acceptance_content") or "").strip():
+                parts.append("验收内容：已按要点逐项写入")
+            if str(cj.get("self_check_conclusion") or "").strip():
+                parts.append(f"施工单位自检结论：{cj['self_check_conclusion']}")
+            if str(cj.get("supervision_conclusion") or "").strip():
+                parts.append(f"监理验收结论：{cj['supervision_conclusion']}")
+        if parts:
+            written_lines.append(f"· #{rec.id} " + "；".join(parts))
+    if written_lines:
+        lines.append("已写入：")
+        lines.extend(written_lines)
+    ids_by_type: dict[str, list[int]] = {}
+    for rtype, rec, _photos in created:
+        ids_by_type.setdefault(rtype, []).append(int(rec.id))
+
+
+    _points_pending = any(
+        rtype == ACCEPTANCE
+        and (rec.content_json or {}).get("acceptance_points")
+        and not str((rec.content_json or {}).get("acceptance_content") or "").strip()
+        for rtype, rec, _ in created
+    )
+    try:
+        type_confirmation = split_record_confirm.build_type_confirmation(
+            groups, display=_split_record_display_name,
+            created_ids=ids_by_type, stage="created",
+            filled_by_type=filled_by_type,
+            points_map=_pts_maps,
+            closing=(
+                "以上按类型带出，请确认是否符合现场情况；不符合直接说要改哪项，"
+                "要补的栏位一并告诉我。都符合就回「写入正式记录」。"
+                if _points_pending
+                else "以上内容已写入记录；要改哪项直接说。"
+            ),
+        )
+    except Exception:
+        logger.debug("split type confirmation failed", exc_info=True)
+        type_confirmation = ""
+    if type_confirmation:
+        lines.append("")
+        lines.append(type_confirmation)
+
+
+
+    missing_all: list[dict] = []
+    try:
+        from app.services.doc_quality import missing_fields as _missing_fields
+
+        seen_keys: set[str] = set()
+        for rtype, rec, _photos in created:
+            values = {
+                "work_content": rec.work_content,
+                "content": rec.work_content,
+                "section": rec.section,
+                "location": rec.location,
+                "problems": rec.problems,
+                "treatment": rec.treatment,
+                "start_time": rec.inspection_start_time or rec.station_start_time,
+
+
+                "inspection_photos": rec.inspection_photos or [],
+                **(rec.content_json or {}),
+            }
+            for item in _missing_fields(rtype, values):
+                key = str(item.get("key") or item.get("label") or "")
+                if key and key not in seen_keys:
+                    seen_keys.add(key)
+                    missing_all.append(item)
+    except Exception:
+        logger.debug("split missing fields failed", exc_info=True)
+        missing_all = []
+    return _ok(
+        "\n".join(lines),
+        cards=cards,
+        actions=[],
+        undo=None,
+        data={"record_ids": [rec.id for _, rec, _ in created], "split": True,
+              "type_confirmation": type_confirmation,
+              "missing_fields": missing_all},
+    )
+
+
+def _split_content(g, rtype: str, project_name: str = "", orgs=()) -> str:
+
+
+
+
+
+    hints = multi_image_split.clean_hints(g.hints, project_name=project_name, orgs=orgs)
+    if hints:
+
+        joined = multi_image_split.scrub_reading_noise("；".join(hints))
+        return joined[:2000]
+    if rtype == PENDING:
+        return "待确认归类（由现场照片自动分组，待补充类型与内容）"
+    return f"{rtype}（由{len(g.images)}张现场照片自动归类，待补全内容）"
+
+
+async def _create_work_record(ctx: ToolContext, args: dict) -> dict:
+    content, _content_raw, _wm_tail = normalize_content(args)
+    section, location, content = normalize_section_location(args, content)
+
+    orig_args = args
+
+
+
+    if "_write_through" in args:
+        write_through = bool(args.get("_write_through"))
+    else:
+        write_through = wants_write_through_ctx(ctx)
+
+
+
+    _split_result = await _maybe_handle_multi_image_split(ctx, args, orig_args)
+    if _split_result is not None:
+        return _split_result
+
+
+    raw_type = _norm_record_type(str(args.get("record_type") or "")) or ""
+    _weida = _is_weida(raw_type, args, ctx.message or "")
+    _form = record_field_spec.form_for_record_type(raw_type, _weida) or ""
+    if _form:
+        args = apply_canonical_form_fields(args, _form)
+        args = normalize_extra_fields(args, _form)
+
+
+
+
+
+
+    _pending_images = (
+        [str(u).strip() for u in (ctx.images or []) if str(u).strip()]
+        or [str(u).strip() for u in (args.get("_agent_images") or []) if str(u).strip()]
+    )
+    if _pending_images:
+        _photo_field = next(
+            (f for f in record_field_spec.fields_of(_form)
+             if str(f.get("canonical") or "") == "photo"
+             or str(f.get("key") or "").find("photo") >= 0
+             or str(f.get("kind") or "") == "image"),
+            None,
+        )
+        if _photo_field and not _field_value(args, _photo_field):
+
+            args = _set_field_persist(orig_args, args, _photo_field, str(_pending_images[0]))
+        if not args.get("_agent_images"):
+            args["_agent_images"] = list(_pending_images)
+            orig_args["_agent_images"] = list(_pending_images)
+
+
+
+    if section and content:
+        pname = str(getattr(ctx.project, "name", "") or "").strip() if ctx.project is not None else ""
+        looks_like_project = bool(pname and (section == pname or pname in section or section in pname))
+        looks_like_project = looks_like_project or section.endswith(("项目", "项目部"))
+        if looks_like_project:
+            args["section"] = section = content
+
+
+
+
+
+
+
+    if not content and not section and not location:
+        normalized_raw = _norm_record_type(raw_type)
+        allowed_empty = (normalized_raw == PENDING and bool(_pending_images)) or (
+            normalized_raw == ACCEPTANCE and bool(_pending_images)
+        )
+        if not allowed_empty:
+            return _need_more(["记录内容或施工区域"], "请说明记录内容与位置，例如「3号楼二层，钢筋绑扎，天气晴」。")
+
+
+
+
+
+    raw_type = str(args.get("record_type") or "").strip()
+    record_type = _norm_record_type(raw_type)
+    if record_type is None:
+
+        has_entity = bool(content or section or location or _pending_images)
+        if raw_type and (PENDING in raw_type or "不确定" in raw_type):
+            record_type = PENDING
+        elif has_entity and args.get("_auto_tbd"):
+            record_type = PENDING
+        elif has_entity:
+
+
+            return _need_more(
+                ["记录类型"],
+                "照片和现场信息我先记着。这条要整理成巡视、旁站、验收还是见证记录？直接说一声就行。",
+            )
+        else:
+            return _need_more(
+                ["记录类型"],
+                "这条要记成哪一类？直接回复记录类型就行。",
+            )
+    record_date = _parse_date(args.get("record_date")) or datetime.now().date()
+
+
+
+
+    if (
+        record_type in FORM_RECORD_TYPES
+        and not str(section or "").strip()
+        and not str(location or "").strip()
+        and not _pending_images
+    ):
+        return _need_more(
+            ["施工部位"],
+            f"这条{record_type}记在哪个部位？例如「三层梁板」「K10-360段」，说完我就补上。",
+        )
+
+    if record_type == PARALLEL_INSPECTION:
+        return await create_parallel_inspection(
+            ctx,
+            args,
+            record_date=record_date,
+            section=section,
+            location=location,
+            content=content,
+            draft_version=_draft_context_version(args),
+        )
+
+    hazard_type = str(args.get("hazard_type") or args.get("hazard_name") or "").strip()
+    is_weida = _is_weida(record_type, args, ctx.message)
+
+
+
+    if record_type == INSPECTION and not str(args.get("problems") or "").strip():
+        hit = _backfill_no_issue(ctx.message)
+        if hit:
+            args["problems"] = hit
+
+    if record_type == STATION and not str(args.get("station_conclusion") or "").strip():
+        hit = _backfill_no_issue(ctx.message)
+        if hit:
+            args["station_conclusion"] = hit
+
+    if record_type == STATION and not str(args.get("station_content") or "").strip() and content:
+        args["station_content"] = content
+
+
+    extracted: dict[str, str] = {}
+    if record_type == STATION:
+        from app.services import pangzhan_templates, pangzhan_extract
+        process = str(args.get("station_process") or args.get("station_part") or "").strip()
+        prefill = pangzhan_templates.build_prefill(process)
+        _prefill_source = prefill.get("source", "")
+
+
+        _src_text = " ".join(str(x or "") for x in (
+            ctx.message, content, args.get("station_content"),
+            args.get("work_content"), args.get("material_info"),
+        ))
+        extracted = pangzhan_extract.extract_pangzhan_fields(_src_text)
+        for key, val in extracted.items():
+            if val and not str(args.get(key) or "").strip():
+                args[key] = val
+
+
+        existing_content = str(args.get("station_content") or "").strip()
+        if not existing_content and content:
+            existing_content = content
+        if extracted:
+
+
+
+            pass
+
+
+        _supervision = prefill["station_supervision_status"]
+        for key, val in extracted.items():
+            _alias = {
+                "worker_count": "作业人数", "material_info": "材料", "qa_onsite": "质检员",
+                "self_check": "自查", "slump": "坍落度", "test_blocks": "试块",
+                "mechanical": "机械", "safety_onsite": "安全员",
+            }.get(key, key)
+            _supervision = re.sub(
+                rf"([^\n]*{re.escape(_alias)}[^\n]*?)：待核",
+                lambda m: m.group(1) + f"：{val}（已提取）",
+                _supervision,
+            )
+        if not str(args.get("station_supervision_status") or "").strip():
+            args["station_supervision_status"] = _supervision
+
+
+
+        _conclusion = str(args.get("station_conclusion") or "").strip()
+        if _conclusion:
+            _problems = str(args.get("problems") or "").strip()
+            if not _problems:
+                args["problems"] = _conclusion
+
+
+
+
+
+
+        if existing_content:
+            args["station_content"] = existing_content
+        elif prefill["station_content"]:
+
+
+            plain = re.sub(r"【[^】]*】", "", prefill["station_content"]).strip("。；; ")
+            args["station_content"] = plain
+
+
+
+    matched_entry = None
+    if record_type == ACCEPTANCE:
+        acc_field = _acceptance_content_field()
+        acc_value = _field_value(args, acc_field) if acc_field else ""
+        ask_state = args.get("_acceptance_ask_state")
+
+
+
+
+        if ask_state and isinstance(ask_state, dict):
+            reply_text = (ctx.message or "").strip()
+
+
+
+            if (any(h in reply_text for h in ("？", "?"))
+                    or turn_kind(ctx) == "control"):
+
+
+                orig_args.pop("_acceptance_ask_state", None)
+                args.pop("_acceptance_ask_state", None)
+            else:
+                entry = _aat_find_entry(str(ask_state.get("div") or ""),
+                                        str(ask_state.get("item") or ""))
+                if entry and entry.get("验收要点_询问式"):
+                    aggregated = None
+                    if _looks_like_reply(reply_text):
+                        try:
+                            aggregated = await _aat_aggregate_reply(
+                                entry["验收要点_询问式"], reply_text)
+                        except Exception:
+                            aggregated = None
+                    if aggregated:
+                        built = _build_acceptance_content(entry, aggregated)
+                        args = _set_field_persist(orig_args, args, acc_field, built)
+                        concl_field = next(
+                            (f for f in record_field_spec.ask_fields("acceptance_record")
+                             if f.get("canonical") == "supervision_conclusion"), None)
+                        if concl_field:
+
+
+                            args = _set_field_persist(
+                                orig_args, args, concl_field,
+                                _aat_generate_conclusion(aggregated))
+
+                        _ask_fields = record_field_spec.ask_fields("acceptance_record")
+                        sc_field = next(
+                            (f for f in _ask_fields
+                             if f.get("canonical") == "self_check_conclusion"), None)
+                        if sc_field:
+                            args = _set_field_persist(
+                                orig_args, args, sc_field,
+                                _aat_generate_self_check_conclusion(aggregated))
+                        orig_args.pop("_acceptance_ask_state", None)
+                        args.pop("_acceptance_ask_state", None)
+                    else:
+
+
+                        if not _aat_already_asked(args, ask_state):
+                            matched_entry = entry
+
+
+
+
+
+
+        if not (ask_state and isinstance(ask_state, dict)):
+            acc_query = _acceptance_query(section, content,
+                                          str(args.get("location") or ""), ctx.message or "")
+            prefer = _acceptance_prefer_kind(ctx)
+            strong = acceptance_hierarchy.strong_match_hier(acc_query, prefer_kind=prefer) if acc_query else None
+            if strong:
+                entry = _aat_find_entry(str(strong.get("div") or ""),
+                                        str(strong.get("item") or ""))
+                if entry and entry.get("验收要点_询问式"):
+                    if _aat_already_asked(args, strong):
+
+
+                        pass
+                    else:
+
+
+                        _st = {"div": str(strong.get("div") or ""),
+                               "item": str(strong.get("item") or "")}
+                        args["_acceptance_ask_state"] = _st
+                        orig_args["_acceptance_ask_state"] = _st
+                        args["_acceptance_asked"] = _st
+                        orig_args["_acceptance_asked"] = _st
+                        matched_entry = entry
+                else:
+                    args = _set_field_value(args, acc_field, str(strong["points"]))
+            else:
+                direct = acceptance_hierarchy.strong_match_hier(ctx.message or "", prefer_kind=prefer)
+                if direct:
+                    entry = _aat_find_entry(str(direct.get("div") or ""),
+                                            str(direct.get("item") or ""))
+                    if entry and entry.get("验收要点_询问式"):
+                        if _aat_already_asked(args, direct):
+
+                            pass
+                        else:
+                            _st = {"div": str(direct.get("div") or ""),
+                                   "item": str(direct.get("item") or "")}
+                            args["_acceptance_ask_state"] = _st
+                            orig_args["_acceptance_ask_state"] = _st
+                            args["_acceptance_asked"] = _st
+                            orig_args["_acceptance_asked"] = _st
+                            matched_entry = entry
+                    else:
+                        args = _set_field_value(args, acc_field, str(direct["points"]))
+
+
+        acc_type_field = _acceptance_type_field()
+        if acc_type_field and not _field_value(args, acc_type_field):
+
+
+            acc_src = " ".join(x for x in (
+                str(ctx.message or ""), content, section,
+                str(args.get("location") or ""), str(ctx.material or "")
+            ) if str(x or "").strip())
+            inferred = _infer_acceptance_type(acc_src)
+            if not inferred and matched_entry:
+                inferred = _acceptance_type_from_entry(matched_entry)
+            if inferred:
+                args = _set_field_persist(orig_args, args, acc_type_field, inferred)
+
+
+
+
+        acc_concl_field = next(
+            (f for f in record_field_spec.ask_fields("acceptance_record")
+             if f.get("canonical") == "supervision_conclusion"), None)
+        if acc_concl_field and not matched_entry and not _field_value(args, acc_concl_field):
+            concl = str(args.get("acceptance_result") or "").strip()
+            if not concl:
+                concl = next(
+                    (h for h in _NO_ISSUE_HINTS if h in (ctx.message or "")), "") or ""
+            if concl:
+                args = _set_field_persist(orig_args, args, acc_concl_field, concl)
+
+
+
+
+
+
+    assist = assist_fields(record_type, is_weida)
+    missing = [
+        f for f in assist
+        if not (_time_filled(args, f)
+                if f.get("canonical") in ("start_time", "end_time")
+                else _field_value(args, f))
+    ]
+    required_missing = [f for f in missing if bool(f.get("required"))]
+
+    if missing and (required_missing or not stop_optional_ctx(ctx)):
+        labels = [str(f.get("label") or f.get("canonical") or "") for f in missing]
+        current = labels[0] if labels else "信息"
+
+
+
+        _ask_turn = _draft_context_version(args, orig_args)
+        if record_type == ACCEPTANCE and not matched_entry:
+
+
+            reply = agent_reply_variants.acceptance_procedure_ask(_ask_turn)
+            # 2026-12-08 ⑩ 点选交互：候选工序以 chips 下发（前端点击即把
+            # chip 原文发回 /agent/chat，strong_match_hier 能按分支令牌直接
+            # 接住）。回复正文不列候选值——prompt 规矩不变，chips 是服务端
+            # 下发的界面元素，与纯文字问答不冲突。
+            from app.services import acceptance_ask_together as _aat_chips
+            _acc_query2 = _acceptance_query(section, content,
+                                            str(args.get("location") or ""),
+                                            ctx.message or "")
+            _cands: list[dict] = []
+            _chips: list[str] = []
+            if _acc_query2.strip():
+                _cands = _acceptance_candidates(_acc_query2, limit=4,
+                                                prefer_kind=_acceptance_prefer_kind(ctx))
+                _chips = [
+                    f"[{c.get('kind') or ''}]{c.get('item') or ''}"
+                    f"（{c.get('div') or ''}）"
+                    for c in _cands
+                ]
+            if not _chips:
+                # 用户没提工序：按验收类型推常见工序兜底（原死代码激活；
+                # suggest_procedures 返回现成 chip 文本，无 dict 候选）
+                _acc_type_val = str(
+                    _field_value(args, acc_type_field) or "") if acc_type_field else ""
+                _chips = _aat_chips.suggest_procedures(
+                    _acc_type_val, _acceptance_prefer_kind(ctx) or "", limit=4)
+            if _chips and _cands:
+                args = _acceptance_hide_candidates(args, _cands)
+                orig_args = _acceptance_hide_candidates(orig_args, _cands)
+        else:
+
+            reply = agent_reply_variants.missing_field_ask(
+                current, _ask_turn, required=bool(missing[0].get("required")))
+        result = _need_more(labels, reply)
+        if record_type == ACCEPTANCE and not matched_entry and _chips:
+            result["chips"] = _chips
+        if matched_entry:
+
+
+            from app.services import acceptance_ask_together as _aat
+            block = _aat.assemble_ask_block(matched_entry)
+            result["reply"] = block + "\n\n" + (
+                f"另外「{current}」你要是顺手有，也一起说给我就行。")
+            result["ask_block"] = block
+            result["ask_mode"] = "together"
+
+        return result
+
+
+
+
+
+    if record_type == ACCEPTANCE and matched_entry and not write_through:
+        if stop_optional_ctx(ctx):
+            orig_args.pop("_acceptance_ask_state", None)
+            args.pop("_acceptance_ask_state", None)
+        else:
+            from app.services import acceptance_ask_together as _aat
+            block = _aat.assemble_ask_block(matched_entry)
+            result = _need_more(
+                [str((acc_field or {}).get("label") or "验收内容（验收要点）")],
+                block + "\n\n你照实际情况说一句就行，我来整理成验收内容和结论。",
+            )
+            result["ask_block"] = block
+            result["ask_mode"] = "together"
+            return result
+
+
+
+
+
+    if record_type == ACCEPTANCE:
+        _acc_check = _acceptance_content_field()
+        if _acc_check and _is_inquiry_style_content(_field_value(args, _acc_check)):
+            asked = args.get("_acceptance_asked")
+            entry = (_aat_find_entry(str(asked.get("div") or ""), str(asked.get("item") or ""))
+                     if isinstance(asked, dict) else None)
+            items = (entry.get("验收要点_询问式") or []) if entry else []
+            aggregated = _rule_aggregate_acceptance(items, ctx.message or "")
+            if entry and aggregated:
+                rebuilt = _build_acceptance_content(entry, aggregated)
+                args = _set_field_persist(orig_args, args, _acc_check, rebuilt)
+                concl_field = next(
+                    (f for f in record_field_spec.ask_fields("acceptance_record")
+                     if f.get("canonical") == "supervision_conclusion"), None)
+                if concl_field:
+                    args = _set_field_persist(
+                        orig_args, args, concl_field, _aat_generate_conclusion(aggregated))
+
+                _af = record_field_spec.ask_fields("acceptance_record")
+                sc_field2 = next(
+                    (f for f in _af if f.get("canonical") == "self_check_conclusion"), None)
+                if sc_field2:
+                    args = _set_field_persist(
+                        orig_args, args, sc_field2,
+                        _aat_generate_self_check_conclusion(aggregated))
+            elif write_through:
+
+                args = _set_field_persist(orig_args, args, _acc_check, "")
+            else:
+                return _need_more(
+                    ["验收内容（验收要点）"],
+                    "验收内容现在还是逐项询问句，不能当正式记录用。请照实际情况说一句结论"
+                    "（例如「4 项都符合」或「第 2 项不符合，原因是…」），我来逐条整理成验收内容和结论。",
+                )
+
+
+
+    contract = resolve_work_record_contract(
+        args,
+        record_type=record_type,
+        record_date=record_date,
+        section=section,
+        location=location,
+        content=content,
+        form=_form,
+        write_through=write_through,
+        project=ctx.project,
+        extracted=extracted,
+        draft_version=_draft_context_version(args),
+    )
+    if contract.error:
+        return contract.error
+    for key, value in contract.values.items():
+        args[key] = value
+    contract_snapshot = contract.snapshot
+
+    if (args.get("_require_confirmation") and not args.get("_execution_confirmed")
+            and not write_through):
+        return _need_more(
+            ["最终确认"],
+            agent_reply_variants.final_confirm_ask(_draft_context_version(args, orig_args)),
+            options={"最终确认": ["确认生成", "继续修改"]},
+        )
+
+    worker_count = args.get("worker_count")
+    try:
+        worker_count = int(worker_count) if worker_count not in (None, "") else None
+    except (TypeError, ValueError):
+
+        digits = re.findall(r"\d+", str(worker_count or ""))
+        worker_count = int(digits[0]) if digits else None
+
+
+    inspection_start = inspection_end = None
+    if record_type == INSPECTION:
+        inspection_start, inspection_end = _parse_time_range(args.get("inspection_time"), record_date)
+        start_single = _parse_time(args.get("inspection_start_time"), record_date)
+        end_single = _parse_time(args.get("inspection_end_time"), record_date)
+        inspection_start = start_single or inspection_start
+        inspection_end = end_single or inspection_end
+
+
+    if record_type == ACCEPTANCE:
+        acc_field = _acceptance_content_field()
+        if acc_field and not _field_value(args, acc_field):
+            cands = _acceptance_cands_from_args(args)
+            probe = _field_value(args, acc_field)
+            if not probe:
+                probe = ctx.message or ""
+            resolved = _acceptance_resolve(probe, cands or None)
+            if resolved:
+                args = _set_field_value(args, acc_field, str(resolved["points"]))
+
+
+    args.pop(_ACCEPT_CANDS_KEY, None)
+    args.pop(_ACCEPT_CANDS_ORDER, None)
+    args.pop("_acceptance_ask_state", None)
+
+    args.pop("_write_through", None)
+    _agent_images = [str(u).strip() for u in (args.pop("_agent_images", None) or []) if str(u).strip()]
+    inspection_photos = None
+    witness_photos = None
+    if _agent_images:
+
+
+        if record_type == WITNESS:
+            witness_photos = list(_agent_images)
+        else:
+            inspection_photos = list(_agent_images)
+
+    draft = WorkRecordDraft(
+        record_type=record_type,
+        creator_id=ctx.user.id,
+        project_id=ctx.project_id,
+        record_date=record_date,
+        section=section or None,
+        location=location or None,
+        work_content=content or None,
+        weather=str(args.get("weather") or "")[:16] or None,
+        problems=str(args.get("problems") or ""),
+        treatment=str(args.get("treatment") or ""),
+        worker_count=worker_count,
+        inspection_start_time=inspection_start,
+        inspection_end_time=inspection_end,
+        station_process=str(args.get("station_process") or "")[:256] or None,
+        station_location=str(args.get("station_part") or args.get("station_location") or "")[:256] or None,
+        station_content=str(args.get("station_content") or "")[:2000] or None,
+        station_supervision_status=str(args.get("station_supervision_status") or "")[:2000] or None,
+        station_conclusion=str(args.get("station_conclusion") or "")[:256] or None,
+        station_start_time=_parse_time(args.get("station_start_time"), record_date),
+        station_end_time=_parse_time(args.get("station_end_time"), record_date),
+        acceptance_result=str(args.get("acceptance_result") or "")[:32] or None,
+        inspection_photos=inspection_photos,
+        witness_photos=witness_photos,
+        acceptance_participants=str(args.get("acceptance_participants") or "").strip() or None,
+        acceptance_basis=str(args.get("acceptance_basis") or ""),
+        witness_material_name=str(args.get("witness_material_name") or "")[:128] or None,
+        witness_material_spec=str(args.get("witness_material_spec") or "")[:256] or None,
+        witness_quantity=str(args.get("witness_quantity") or "")[:32],
+        witness_unit=str(args.get("witness_unit") or "")[:16],
+        witness_cert_no=str(args.get("witness_cert_no") or "")[:64],
+        content_json={
+            "source": "agent",
+            "voice_text": _content_raw,
+            **({"watermark_tail": _wm_tail} if _wm_tail else {}),
+            **contract_snapshot,
+            **({"prov_fields": extra_values(args)} if extra_values(args) else {}),
+            **({"hazard_type": hazard_type} if (is_weida and hazard_type) else {}),
+            **({"wind": str(args.get("wind"))[:16]} if args.get("wind") else {}),
+            **({"subcontract_unit": str(args.get("subcontract_unit"))[:128]}
+               if args.get("subcontract_unit") else {}),
+            **({"inspector": _inspector_name(
+                [_wm_tail.get("person")], str(getattr(ctx.user, "real_name", "") or ""))}
+               if record_type in (INSPECTION, STATION) else {}),
+            **({"qa_onsite": "是", "self_check": "是"} if record_type == STATION else {}),
+        },
+    )
+    record = await save_work_record(ctx.db, ctx.user, draft)
+
+    where = "、".join([v for v in (section, location) if v]) or "未填写区域"
+    if len(where) > 26:
+        where = where[:26] + "…"
+    reply = f"已记录：{record_type}｜{where}"
+    if content:
+        brief = re.sub(r"\s+", " ", str(content)).strip()
+
+        if len(brief) > 40:
+            brief = brief[:40] + "…"
+        reply += f"\n内容：{brief}"
+
+
+
+    reply += "\n" + agent_reply_variants.created_tail(int(record.id or 0))
+    if record_type == PENDING:
+
+
+
+
+        reply += "\n" + agent_reply_variants.tbd_tail(int(record.id or 0))
+    if is_weida:
+        reply += ("\n这是危大工程巡视：生成文书时选《危险性较大的分部分项工程监理巡视检查记录表》"
+                  f"（GDAQ30306），检查项会按「{hazard_type or '危大类型'}」自动带出。")
+
+
+    if _agent_images:
+        reply += f"\n本轮 {len(_agent_images)} 张现场照片已挂到这条记录，无需重复上传。"
+    else:
+        reply += "\n现场照片可点下方「+」选择相册或拍摄，也可在下方表单里添加（可选，自动加水印挂到这条记录）。"
+    return _ok(
+        reply,
+        card={
+            "kind": "work_record",
+            "id": record.id,
+            "title": f"{record_type}记录",
+            "sub": f"{where}",
+            "status": record.status,
+            "time": str(record_date),
+            "extra": content[:80],
+        },
+        cards=[{
+            "kind": "work_record", "id": record.id, "title": f"{record_type}记录",
+            "sub": where, "status": record.status, "time": str(record_date),
+        }],
+        actions=[],
+        undo={"tool": "create_work_record", "entity": "work_record", "id": record.id},
+
+        data={"record_id": record.id, "photo_count": len(_agent_images)},
+    )
+
+
+
+
+
+
+
+
+
+
+
+_PROVFORM_WEEKDAY_CN = ("一", "二", "三", "四", "五", "六", "日")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+async def _review_plan_doc(ctx: ToolContext, args: dict) -> dict:
+
+    from app.services import severe_defect_review
+
+    text = str(args.get("content") or args.get("plan_text") or ctx.message or "").strip()
+    if not text:
+        return _need_more(
+            ["方案内容"], "请把专项施工方案正文粘贴给我（或上传方案文件），我按 80 条严重缺陷清单逐条帮你核对。"
+        )
+    work_type = str(args.get("work_type") or "").strip()
+    try:
+        report = await severe_defect_review.review_plan(text, work_type=work_type)
+    except Exception as exc:
+        logger.exception("方案审查失败")
+        return _ok(f"方案审查暂时不可用（{type(exc).__name__}），请稍后重试。")
+
+    if not report.get("ok"):
+        return _ok(report.get("error") or "方案审查未能完成。")
+
+    failed_items = [i for i in report["items"] if i.get("passed") is False]
+    lines = [
+        f"已按严重缺陷清单对照 {report['total_check']} 条适用条款审查，"
+        f"发现严重缺陷 {report['failed']} 条，结论：{report['conclusion']}。",
+        report.get("summary", ""),
+    ]
+    for i, item in enumerate(failed_items[:8], 1):
+        problem = (item.get("problem") or "").strip()
+        lines.append(
+            f"{i}. 【{item.get('category')}】{item.get('clause')}"
+            + (f"\n   → {problem}" if problem else "")
+        )
+    if len(failed_items) > 8:
+        lines.append(f"……其余 {len(failed_items) - 8} 条未通过，见报告详情。")
+    return _ok(
+        "\n".join(line for line in lines if line.strip()),
+        data=report,
+        card={
+            "type": "plan_review",
+            "title": "专项施工方案审查报告",
+            "conclusion": report["conclusion"],
+            "failed": report["failed"],
+            "total": report["total_check"],
+            "items": report["items"],
+        },
+    )
+
+
+async def _query_weather(ctx: ToolContext, args: dict) -> dict:
+    target = _parse_date(args.get("date")) or datetime.now().date()
+    try:
+        from app.services import weather as weather_service
+        data = await weather_service.daily_weather(ctx.project, target)
+    except Exception as exc:
+        logger.warning("天气查询失败: %s", type(exc).__name__)
+        return _ok("天气服务暂时不可用，可手动填写天气。")
+    if not data.get("weather"):
+        return _ok(f"{target} 暂无气象数据（项目未配置坐标或供应商未开通），可手动填写天气。")
+    return _ok(
+        f"{target} 天气：{data.get('weather')}，{data.get('temp_low')}~{data.get('temp_high')}℃（来源：{data.get('weather_source')}）。",
+        data=data,
+    )
+
+
+async def _navigate(ctx: ToolContext, args: dict) -> dict:
+    raw = str(args.get("page") or args.get("target") or "").strip()
+    url = _PAGE_ALIASES.get(raw)
+    if url is None:
+        for key, val in _PAGE_ALIASES.items():
+            if key in raw:
+                url, raw = val, key
+                break
+    if not url:
+        return _ok("要打开哪个页面？可以说「打开工作记录」「打开隐患识别」「打开文书」「打开台账」「打开省统表录入」。")
+
+
+
+
+
+    _NO_PROJECT_BLOCKED_PAGES = {
+        "/pages/work/index",
+        "/pages/hazards/index",
+        "/pages/record-form/choose",
+        "/pages/parallel/index",
+    }
+    if url in _NO_PROJECT_BLOCKED_PAGES and not getattr(ctx, "project_id", None):
+        return _ok(
+            "拍照和记录工序要先加入一个项目（记录必须挂在项目下）。"
+            "点左上角「加入项目」填邀请码，加入后就能拍照记录了。"
+        )
+
+
+
+
+
+    return _ok(f"点下面「{raw}」按钮即可进入{raw}页面。", actions=[{"type": "navigate", "label": raw, "url": url}])
+
+
+
+
+
+
+
+
+
+
+
+_PENDING_TTL = timedelta(hours=24)
+
+
+def merge_args(pending_args: dict | None, new_args: dict | None) -> dict:
+
+    merged: dict[str, Any] = dict(pending_args or {})
+    for key, value in (new_args or {}).items():
+        if str(value if value is not None else "").strip():
+            merged[key] = value
+
+    old_extra = (pending_args or {}).get(_EXTRA_ARG)
+    new_extra = (new_args or {}).get(_EXTRA_ARG)
+    if isinstance(old_extra, dict) or isinstance(new_extra, dict):
+        merged[_EXTRA_ARG] = {**(old_extra or {}), **(new_extra or {})}
+    return merged
+
+
+def _draft_clean_args(args: dict | None) -> dict:
+
+    return {k: v for k, v in (args or {}).items()
+            if str(v if v is not None else "").strip()}
+
+
+async def _draft_row(db: AsyncSession, user_id: Any, tool: str,
+                     conversation_id: str | None = None,
+                     project_id: int | None = None,
+                     ) -> AgentDraft | AgentConversationDraft | None:
+    model = AgentConversationDraft if conversation_id else AgentDraft
+    stmt = select(model).where(model.user_id == int(user_id), model.tool == tool)
+    if conversation_id:
+        stmt = stmt.where(model.conversation_id == conversation_id)
+        if project_id is not None:
+            stmt = stmt.where(model.project_id == int(project_id))
+    else:
+        stmt = stmt.where(_project_condition(model, project_id))
+    return (await db.execute(stmt)).scalars().first()
+
+
+async def _drop_stale_legacy_drafts(db: AsyncSession, user_id: Any, tool: str,
+                                    project_id: int | None) -> None:
+
+    conditions = [AgentDraft.user_id == int(user_id), AgentDraft.tool == tool]
+    if project_id is None:
+        conditions.append(AgentDraft.project_id.is_not(None))
+    else:
+        conditions.append(AgentDraft.project_id != int(project_id))
+    rows = (await db.execute(select(AgentDraft).where(*conditions))).scalars().all()
+    for row in rows:
+        await db.delete(row)
+    if rows:
+        await db.flush()
+
+
+async def stash_pending(db: AsyncSession, user_id: Any, tool: str,
+                        args: dict | None, missing: list[str] | None,
+                        *, message: str = "",
+                        fact_args: dict | None = None,
+                        conversation_id: str | None = None,
+                        project_id: int | None = None) -> None:
+
+    if not user_id or not tool:
+        return
+    row = await _draft_row(db, user_id, tool, conversation_id, project_id)
+    if row is None:
+        if conversation_id:
+            row = AgentConversationDraft(
+                user_id=int(user_id), conversation_id=conversation_id, tool=tool,
+                project_id=int(project_id) if project_id is not None else None,
+            )
+        else:
+            await _drop_stale_legacy_drafts(db, user_id, tool, project_id)
+            row = AgentDraft(
+                user_id=int(user_id), tool=tool,
+                project_id=int(project_id) if project_id is not None else None,
+            )
+        db.add(row)
+    clean_args = _draft_clean_args(args)
+    try:
+        old_args = json.loads(row.args_json or "{}")
+    except (TypeError, ValueError):
+        old_args = {}
+    old_context = old_args.pop("_context", {}) if isinstance(old_args, dict) else {}
+    if not isinstance(old_context, dict):
+        old_context = {}
+    old_facts = old_context.get("facts") if isinstance(old_context.get("facts"), list) else []
+
+
+
+    model_facts = extract_user_facts(
+        _draft_clean_args(fact_args) if fact_args is not None else clean_args,
+        message_ref=message,
+    )
+    explicit_facts = extract_explicit_message_facts(message, message_ref=message)
+    facts = merge_user_facts(old_facts, model_facts + explicit_facts)
+    context = {
+        "facts": facts,
+        "version": int(old_context.get("version") or 0) + 1,
+        "last_message": message[:2000] if message else old_context.get("last_message", ""),
+    }
+    context = append_context_message(context | {"messages": old_context.get("messages", [])}, message)
+    clean_args["_context"] = context
+    row.args_json = json.dumps(clean_args, ensure_ascii=False)
+    row.missing_json = json.dumps([str(x) for x in (missing or [])], ensure_ascii=False)
+    row.updated_at = datetime.now()
+    await db.commit()
+
+
+async def get_pending(db: AsyncSession, user_id: Any,
+                      tool: str | None = None,
+                      conversation_id: str | None = None,
+                      *,
+                      project_id: int | None = None) -> tuple[str, dict] | None:
+
+    if not user_id:
+        return None
+    model = AgentConversationDraft if conversation_id else AgentDraft
+    stmt = select(model).where(model.user_id == int(user_id))
+    if tool:
+        stmt = stmt.where(model.tool == tool)
+    if conversation_id:
+        stmt = stmt.where(model.conversation_id == conversation_id)
+    stmt = stmt.where(_project_condition(model, project_id))
+    row = (await db.execute(stmt.order_by(model.updated_at.desc()))).scalars().first()
+    if row is None:
+        return None
+    if datetime.now() - row.updated_at > _PENDING_TTL:
+        await db.delete(row)
+        await db.commit()
+        return None
+    try:
+        args = json.loads(row.args_json or "{}")
+    except (TypeError, ValueError):
+        args = {}
+    try:
+        missing = json.loads(row.missing_json or "[]")
+    except (TypeError, ValueError):
+        missing = []
+    context = args.pop("_context", {}) if isinstance(args, dict) else {}
+    if not isinstance(context, dict):
+        context = {}
+    return row.tool, {
+        "args": args if isinstance(args, dict) else {},
+        "missing": missing if isinstance(missing, list) else [],
+        "facts": context.get("facts") if isinstance(context.get("facts"), list) else [],
+        "version": int(context.get("version") or 1),
+        "last_message": str(context.get("last_message") or ""),
+        "messages": context.get("messages") if isinstance(context.get("messages"), list) else [],
+    }
+
+
+async def clear_pending(db: AsyncSession, user_id: Any, tool: str | None = None,
+                        conversation_id: str | None = None,
+                        *,
+                        project_id: int | None = None) -> None:
+
+    if not user_id:
+        return
+    models = [AgentConversationDraft] if conversation_id else [AgentConversationDraft, AgentDraft]
+    deleted = False
+    for model in models:
+        stmt = select(model).where(model.user_id == int(user_id))
+        if tool:
+            stmt = stmt.where(model.tool == tool)
+        if conversation_id:
+            stmt = stmt.where(model.conversation_id == conversation_id)
+        stmt = stmt.where(_project_condition(model, project_id))
+        for row in (await db.execute(stmt)).scalars().all():
+            await db.delete(row)
+            deleted = True
+    if deleted:
+        await db.commit()
+
+
+
+_TOOL_LABELS = {
+    "create_work_record": "工作记录",
+    "create_hazard": "安全隐患",
+    "create_hazard_rectification_doc": "隐患整改通知",
+    "create_provform_doc": "省统表文书",
+    "generate_document": "文书",
+    "undo_last_action": "撤销操作",
+}
+
+
+def tool_label(tool: str) -> str:
+    return _TOOL_LABELS.get(tool, tool)
+
+
+def _draft_form_code(tool: str, args: dict) -> str | None:
+
+    if tool == "create_hazard":
+        return "gdaq_30308_yinhuan"
+    if tool == "create_work_record":
+        record_type = str(args.get("record_type") or "").strip()
+        if not record_type:
+            return None
+        is_weida = bool(args.get("is_weida")) or record_type == "危大"
+        return record_field_spec.form_for_record_type(record_type, is_weida)
+    return None
+
+
+async def list_pending(db: AsyncSession, user_id: Any,
+                       conversation_id: str | None = None,
+                       *,
+                       project_id: int | None = None) -> list[dict]:
+
+    if not user_id:
+        return []
+    models = [AgentConversationDraft] if conversation_id else [AgentConversationDraft, AgentDraft]
+    rows = []
+    for model in models:
+        stmt = select(model).where(model.user_id == int(user_id))
+        if conversation_id:
+            stmt = stmt.where(model.conversation_id == conversation_id)
+        stmt = stmt.where(_project_condition(model, project_id))
+        rows.extend((model, row) for row in (await db.execute(
+            stmt.order_by(model.updated_at.desc())
+        )).scalars().all())
+    out: list[dict] = []
+    now = datetime.now()
+    expired: list[tuple[type, int]] = []
+    for model, row in rows:
+        if now - row.updated_at > _PENDING_TTL:
+            expired.append((model, row.id))
+            continue
+        try:
+            args = json.loads(row.args_json or "{}")
+        except (TypeError, ValueError):
+            args = {}
+        try:
+            missing = json.loads(row.missing_json or "[]")
+        except (TypeError, ValueError):
+            missing = []
+        context = args.pop("_context", {}) if isinstance(args, dict) else {}
+        if not isinstance(context, dict):
+            context = {}
+        out.append({
+            "id": row.id,
+            "conversation_id": getattr(row, "conversation_id", None),
+            "tool": row.tool,
+            "label": tool_label(row.tool),
+            "form_code": _draft_form_code(row.tool, args if isinstance(args, dict) else {}),
+            "args": args if isinstance(args, dict) else {},
+            "missing": missing if isinstance(missing, list) else [],
+            "facts": context.get("facts") if isinstance(context.get("facts"), list) else [],
+            "version": int(context.get("version") or 1),
+            "messages": context.get("messages") if isinstance(context.get("messages"), list) else [],
+            "updated_at": row.updated_at.isoformat(),
+        })
+    if expired:
+        for model, rid in expired:
+            obj = await db.get(model, rid)
+            if obj:
+                await db.delete(obj)
+        await db.commit()
+    return out
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+async def _skill_load(ctx: ToolContext, args: dict) -> dict:
+    from app.services import agent_skills
+
+    try:
+        skill = agent_skills.load_skill(str(args.get("name") or ""))
+    except ValueError as exc:
+        return _ok(f"技能读取失败：{exc}")
+    return _ok(
+        f"【技能 {skill['name']}】\n{skill['body']}",
+        data={"skill": skill["name"], "description": skill["description"]},
+    )
+
+
+async def _skill_read(ctx: ToolContext, args: dict) -> dict:
+    from app.services import agent_skills
+
+    try:
+        body = agent_skills.read_resource(
+            str(args.get("name") or ""), str(args.get("path") or ""),
+        )
+    except ValueError as exc:
+        return _ok(f"技能引用读取失败：{exc}")
+    return _ok(body[:12000], data={"path": str(args.get("path") or "")})
+
+
+
+
+TOOLS: tuple[ToolSpec, ...] = (
+    ToolSpec(
+        "ask_user",
+        "信息不足或需要用户确认时，向用户问一个最关键的问题；不要连续追问多个字段。",
+        {"*question": "问题", "options": "可选选项，用 / 分隔"},
+        None, "read", _ask_user,
+        ("你想记成巡视还是旁站？",),
+    ),
+    ToolSpec(
+        "final",
+        "本轮不需要写操作时，用这句话给用户最终答复。",
+        {"*text": "答复正文"},
+        None, "read", _final,
+        ("已看完附件，没有需要入库的记录。",),
+    ),
+    ToolSpec(
+        "record_type_catalog",
+        "查询监理记录类型与表单字段目录；不确定 record_type 时先调用，不要猜。",
+        {},
+        None, "read", _record_type_catalog,
+        ("有哪些记录类型",),
+        concurrency_safe=True,
+        output_schema={
+            "type": "object",
+            "required": ["ok", "reply"],
+            "properties": {"ok": {"type": "boolean"}, "reply": {"type": "string"}},
+        },
+    ),
+    ToolSpec(
+        "record_field_template",
+        "查询系统内置记录字段模板（旧模板，key/canonical/label/required）。"
+        "仅用于其自身表单；监理统表/必填字段/填格坐标请用 template_get，不要用它回答统表字段。",
+        {"*record_type": "记录类型，例如 验收/旁站/巡视/见证"},
+        None, "read", _record_field_template,
+        ("验收记录要填哪些字段",),
+        concurrency_safe=True,
+        output_schema={
+            "type": "object",
+            "required": ["ok", "reply"],
+            "properties": {"ok": {"type": "boolean"}, "reply": {"type": "string"}},
+        },
+    ),
+    ToolSpec(
+        "proposal_create_work_records",
+        "把已经读到的多条工作内容整理成待确认计划；只能提案，不能直接写库。每条候选必须有 record_type/date/section/content 中的内容。",
+        {},
+        "work_record", "write", _proposal_create_work_records,
+        ("把这份日报整理成工作记录",),
+        input_schema={
+            "type": "object",
+            "properties": {
+                "candidates": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "record_type": {"type": "string", "description": "记录类型；不确定时先调用 record_type_catalog"},
+                            "date": {"type": "string", "description": "YYYY-MM-DD"},
+                            "section": {"type": "string"},
+                            "location": {"type": "string"},
+                            "content": {"type": "string"},
+                            "problems": {"type": "string"},
+                            "treatment": {"type": "string"},
+                            "fields": {
+                                "type": "object",
+                                "additionalProperties": {"type": "string"},
+                                "description": "按 record_field_template 的 key/canonical 填写；材料里读到的原文，不要编造",
+                            },
+                            "sources": {
+                                "type": "array",
+                                "description": "本轮读过的附件及定位；有附件时必填",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "attachment_id": {"type": "integer"},
+                                        "locator": {"type": "object"},
+                                    },
+                                    "required": ["attachment_id"],
+                                },
+                            },
+                        },
+                        "required": ["record_type", "content"],
+                    },
+                }
+            },
+            "required": ["candidates"],
+        },
+    ),
+    ToolSpec(
+        "proposal_create_hazard",
+        "把已经确认存在风险的现场情况整理成隐患提案；只能提案，不能直接写库。",
+        {"*description": "隐患描述", "section": "部位", "location": "地点",
+         "attachment_ids": {"type": "array", "items": {"type": "integer"},
+                            "description": "本次隐患取证所用照片附件 id（必须是本轮读过的）"}},
+        "hazard_ai", "write", _proposal_create_hazard,
+        ("这个边坡没有支护，记一条隐患",),
+    ),
+    ToolSpec(
+        "attachment_describe",
+        "查看当前会话附件的基本信息（文件名、大小、摘要、sheet/页数等）。用户上传了文件或你不确定格式时先调它。",
+        {"*id": "附件编号（用句柄里的 id=...，不要问用户）"},
+        None, "read", _attachment_describe,
+        ("看看这个附件",),
+    ),
+    ToolSpec(
+        "attachment_read_text",
+        "分段读取当前会话附件的文字（PDF/docx/xlsx/txt）。不要一次吞全篇，按 offset/limit 分段读。",
+        {"*id": "附件编号（用句柄里的 id=...，不要问用户）", "offset": "起始字符（默认 0）", "limit": "最多字符数（默认 4000）"},
+        None, "read", _attachment_read_text,
+        ("读一下这份 PDF 前 4000 字",),
+    ),
+    ToolSpec(
+        "attachment_read_table",
+        "按工作表读取 xlsx 的原始单元格和坐标/合并区。不要假设第一行是表头或一行一条记录；按实际内容判断。",
+        {"*id": "附件编号（用句柄里的 id=...，不要问用户）", "sheet": "工作表名（可选）", "start_row": "起始行（默认 1）", "end_row": "结束行（默认 40）"},
+        None, "read", _attachment_read_table,
+        ("看看这个表第 1 到 40 行",),
+    ),
+    ToolSpec(
+        "attachment_view_image",
+        "查看当前会话的图片附件：返回水印 OCR 与画面观察。只有用户明确要求看图片/判断现场时才调用。",
+        {"*id": "附件编号（用句柄里的 id=...，不要问用户）", "detail": "观察粒度：auto/high（可选）"},
+        None, "read", _attachment_view_image,
+        ("看看这张照片拍的是什么",),
+    ),
+    ToolSpec(
+        "attachment_search",
+        "在当前会话附件里按关键词定位片段（带上下文），适合先找再细读。",
+        {"*id": "附件编号（用句柄里的 id=...，不要问用户）", "*query": "关键词"},
+        None, "read", _attachment_search,
+        ("找一下附件里的明天计划",),
+    ),
+    ToolSpec(
+        "session_search",
+        "回读当前会话里说过的原话和上下文（只查本次会话，不跨会话）。用户说「刚才那条」「前面说的」「我上次填的」时用。",
+        {"*query": "要找的关键词", "limit": "最多返回条数（可选）"},
+        None, "read", _session_search,
+        ("刚才那条巡视的部位是什么",),
+    ),
+    ToolSpec(
+        "session_get",
+        "按序号精确回读当前会话的一条记录。只查本次会话。",
+        {"*seq": "会话事件序号（session_search 返回的 seq）"},
+        None, "read", _session_get,
+        ("查看会话里第 12 条记录",),
+    ),
+    ToolSpec(
+        "create_work_record",
+        "新建工作记录或平行检验记录（巡视/旁站/验收/见证/平行检验/起重机械安拆检查/待定）。用户描述现场情况、要求「记录一下/记一条」时用。"
+        "record_type 必须优先使用用户明确说出的类型；图片/水印素材本身不能推断记录类型，类型不明时先澄清。",
+        {"record_type": "记录类型：巡视/旁站/验收/见证/平行检验/起重机械安拆检查（用户未明确时必须先追问，不能因有图片默认巡视）",
+         "*work_content": "施工内容或现场情况",
+         "section": "施工区域，如 3号楼二层", "location": "具体位置", "weather": "天气",
+         "problems": "巡视的「问题及处理情况」，**必填、严禁留空**。用户原话说了问题/符合要求就原样传入；用户没说时，必须从各张照片素材的【图片内容观察】里归结：任一张看出问题→按「图N：…问题…，已要求整改」汇总；全部照片都看不出问题→填「经巡视，各部位未发现质量、安全问题（符合要求）」。绝不许因为用户没说就空着，也绝不许没依据硬写「符合要求」。",
+         "treatment": "处理意见及措施", "worker_count": "施工人数（整数）",
+         "record_date": "业务日期 YYYY-MM-DD（默认今天）",
+         "inspection_start_time": "巡视开始时间 HH:MM（巡视记录，如 9:00）",
+         "inspection_end_time": "巡视结束时间 HH:MM（巡视记录，如 11:00；用户给时间段也可只填 inspection_time）",
+         "inspection_time": "巡视时间段原文（如「9:00 到 17:30」）；中文时间如「九点到五点半」也原样传入，服务端会换算",
+         "station_process": "旁站关键工序（旁站记录）",
+         "station_part": "旁站关键部位/施工部位（旁站记录，如 西楼A区十层墙柱、十一层梁板）",
+         "station_content": "旁站的关键部位、关键工序施工情况原文（人员/机械/材料/方量等，保留用户原话要点）",
+         "station_conclusion": "旁站结论：用户说「符合要求/无异常」时必须原样传入（旁站记录）",
+         "station_start_time": "旁站开始时间 HH:MM", "station_end_time": "旁站结束时间 HH:MM",
+         "acceptance_result": "验收结果：合格/不合格/待整改（验收记录）",
+         "acceptance_participants": "参验单位及人员（验收记录）", "acceptance_basis": "检验依据（验收记录）",
+         "witness_material_name": "材料名称（见证记录）：名称与规格分开填，这里只填名称本身，如「钢筋」",
+         "witness_material_spec": "规格型号（见证记录）：型号/牌号/直径/等级，如「HRB400 Φ25」；用户说了就拆出来单独填，别并进材料名",
+         "witness_quantity": "取样数量（见证记录）", "witness_unit": "计量单位（见证记录）",
+         "witness_cert_no": "合格证/检测报告编号（见证记录）",
+         "hazard_type": "危大工程名称/类型（危大巡视，如「落地式钢管脚手架工程-一般危大工程」；含类型名会据此带出检查表）",
+         "wind": "风力（危大巡视表，如 无风/微风/和风）",
+         "subcontract_unit": "专业分包单位（危大巡视表）",
+         "extra_fields": "字段表栏目（对象，键=字段 key 如 1_13、10_14；上面没单列参数的栏目都放这里，值填用户原话）",
+         "image_groups": "多类照片分组（列表，仅当这批照片确实跨多种记录类型才传）：每项 {record_type: 巡视/旁站/验收/见证/平行检验/待定, image_indices: [图在消息里的 1-based 序号]}；单一类型多图不要传（直接建一条、多图挂同一条）。确认轮不必重传，系统已记住分组。"},
+        "work_record", "write", _create_work_record,
+        ("3号楼二层临边防护，9:00 到 11:00，符合要求，记一条巡视",
+         "记一条旁站：屋面防水卷材铺贴，9:00 到 12:00，10人"),
+    ),
+    ToolSpec(
+        "create_hazard",
+        "新建隐患记录（文字描述即可，含风险类别/主要风险/证据/复查建议）。",
+        {"*description": "现场情况描述", "section": "施工区域", "location": "具体位置"},
+        "hazard_ai", "write", _create_hazard,
+        ("楼面积水还有碎石，有滑倒风险",),
+    ),
+    ToolSpec(
+        "create_hazard_rectification_doc",
+        "从当前项目已有的隐患主记录生成并关联 GDAQ30308 安全隐患整改通知；绝不能独立创建孤立通知单。",
+        {"*hazard_id": "当前项目的隐患记录编号", "deadline": "整改期限 YYYY-MM-DD（可省略）"},
+        "hazard_ai", "write", _create_hazard_rectification_doc,
+        ("给隐患 123 生成安全整改通知",),
+    ),
+    ToolSpec(
+        "create_hazard_reply_doc",
+        "从已有隐患整改提交生成 GDAQ20309 整改回复单；必须已有整改通知和真实整改影像/完成时间。",
+        {"*hazard_id": "当前项目的隐患记录编号", "rectify_desc": "整改完成情况（可省略，按真实整改记录生成）", "rechecker": "实际复查人（只有已完成复查时填写）"},
+        "hazard_ai", "write", _create_hazard_reply_doc,
+        ("给隐患 123 生成整改回复单",),
+    ),
+    ToolSpec(
+        "recheck_hazard",
+        "对已提交整改影像的隐患执行复查；必须处于待复查状态，结果合格才闭环。",
+        {"*hazard_id": "当前项目的隐患记录编号", "*passed": "是否合格 true/false", "remark": "复查意见"},
+        "hazard_ai", "write", _recheck_hazard,
+        ("复查隐患 123，合格",),
+    ),
+    ToolSpec(
+        "dispatch_task",
+        "派单：把一项任务指派给本项目的监理人员（总监/总代口述即可）。"
+        "用户说「让某某去…」「派某某…」「给某某派个单/任务」时用。"
+        "被指派人必须是本项目持 task_receive 岗位的有效成员，说姓名即可（或 user id）。"
+        "类别默认「其他事务」，用户说了类别词（巡视检查/验收管理/见证取样/旁站监督/隐患处理/文书处理/整改跟踪）时映射。"
+        "优先级默认「中」。派单成功会通知对方（眼镜端+微信）。",
+        {"*title": "任务标题（用户口述的任务内容，动词开头，如「检查3号楼二层临边防护」）",
+         "*assignee_name": "被指派人姓名（本项目成员名，用户原话里的名字）",
+         "assignee_id": "被指派人 user id（知道 id 时优先）",
+         "description": "任务描述/要求细节",
+         "category": "类别：巡视检查/验收管理/见证取样/旁站监督/隐患处理/文书处理/整改跟踪/其他事务",
+         "priority": "优先级：低/中/高/紧急"},
+        "task_assign", "write", _dispatch_task,
+        ("让张三去检查3号楼二层的临边防护", "给李四派个单：复查昨天那条隐患的整改情况"),
+    ),
+    ToolSpec(
+        "create_provform_doc",
+
+
+        f"凭空新建一张省统表空表，内容由用户**当场口述**的字段决定"
+        f"（{'、'.join(n for _c, n in PROVFORM_CHOICES)}）。"
+        "🔴 与 generate_document 的分工：本工具用于「没有现成记录/时间范围可依据、"
+        "要从零口述填一张表」的场景（如「建一份监理工程师通知单：要求整改脚手架搭设」）；"
+        "若用户指代**某条已有记录**（「把这条记录…」）或给了**时间范围**（「今天的/本月」），"
+        "应改用 generate_document（它从工作记录或按日/周/月聚合取数，不用用户口述）。"
+        "🔴 日期/星期/天气由系统自动预填（日期取今天、星期随之推算、天气按项目坐标联网取实况，"
+        "取不到则留空），**不要因为缺这几项就追问用户**；用户若主动说了日期或天气则以其为准。"
+        "所以像安全监理日志这类表，只需向用户收齐施工内容、安全检查情况、处理措施、"
+        "隐患整改情况、危大工程状况等**业务栏目**即可。"
+        "安全隐患整改通知 GDAQ30308 必须通过 create_hazard_rectification_doc 从隐患主记录生成。",
+        {"*form_code": f"表式代码或表名，如 gd_b_215_tongzhi 或「监理工程师通知单」"
+                       f"（可选：{'、'.join(n for _c, n in PROVFORM_CHOICES)}）",
+         "fields": "字段对象，键用表式字段 key（如 1_01/1_15）", "title": "文书标题（可省略）"},
+        "work_record", "write", _create_provform_doc,
+        ("建一份监理工程师通知单：要求整改脚手架搭设",),
+    ),
+    ToolSpec(
+        "generate_document",
+        "生成监理文书，有两条互斥路径，按用户指的是「某一条记录」还是「一段时间」来选："
+        "①用户指代**某条具体记录**（「这条记录」「刚才那条」「上面那单」，通常前文刚建过记录、"
+        "话里带得到它的 ID）→ 只传 record_id，把那条记录渲染成对应的省统表；"
+        "③用户给的是**时间范围**（「今天的」「本周」「本月」「10月的」）→ 只传 period（+可选 date），"
+        "按日/周/月聚合当天/当周/当月的全部记录成监理日志、周报或月报。"
+        "🔴 判据是「有没有指代到单条记录」，不是文书名叫什么：「把这条记录生成监理日志」走①传 record_id；"
+        "「生成今天的监理日志」走③传 period=day。两者不要同时传。"
+        "🔴 **监理日志 vs 监理日记**：用户说「监理日记 / 我的日记 / 个人日记」= 个人维度，"
+        "period=day 且 form_code=jianli_riji（只聚合该用户当天自己的记录，落款本人）；"
+        "说「监理日志」= 项目维度，不带 form_code。两者不要混。"
+        "🔴 路径③里「安全监理日志」是**独立表式**（form_code=anquan_jianli_rizhi），"
+        "不要退化成普通监理日志：用户说「生成今天的安全监理日志 / 安全日志」时，"
+        "period=day 且必须同时传 form_code（表名或 code 都可，服务端会归一）。"
+        "🔴 extra_fields 只放**系统取不到、用户当场补充**的字段（如上级/质监站检查情况、"
+        "停水停电等其他有关事项）；日期/星期/天气/记录内容由聚合自动取，**不要**塞进 extra_fields，"
+        "更不要因为缺这些就去追问用户。",
+        {"record_id": "路径①：工作记录 id（用户指代某条记录时必填，从前文里取出那个 ID）",
+         "form_code": "指定表式代码或表名（可省略，默认按记录类型/周期选表）；"
+                      "路径②生成「安全监理日志」时必填 anquan_jianli_rizhi",
+         "period": "路径②：聚合周期 day/week/month 或 日/周/月（用户给时间范围时用）",
+         "date": "路径②：聚合基准日期 YYYY-MM-DD（可省略，默认今天）",
+         "extra_fields": "路径②可选：用户当场补充、系统取不到的字段，键用表字段 key 或 canonical"
+                         "（如 7_12 上级/质监站检查情况、7_13 其他有关事项、weather 天气）"},
+        "work_record", "write", _generate_document,
+        ("把这条记录生成监理日志", "生成今天的监理日志", "生成本月监理月报",
+         "生成今天的安全监理日志"),
+    ),
+    ToolSpec(
+        "undo_last_action",
+        "撤销最近一次由聊天新建的记录/隐患/文书（24 小时内）。用户说「撤销」「删掉刚才那条」「说错了」时用。",
+        {},
+        None, "destructive", _undo_last_action,
+        ("撤销", "刚才那条删掉"),
+    ),
+    ToolSpec(
+        "query_work_records",
+        "查询工作记录列表（可按区域/类型/关键词筛选，也可问「今天记了几条」）。",
+        {"section": "施工区域关键词", "record_type": "记录类型", "keyword": "内容关键词"},
+        None, "read", _query_work_records,
+        ("我今天记了几条", "3号楼有哪些记录"),
+    ),
+    ToolSpec(
+        "query_hazards",
+        "查询隐患记录列表（可按状态/区域筛选，如「未整改的隐患」）。",
+        {"status": "状态关键词，如 已提报/整改中/已闭环", "section": "施工区域关键词"},
+        None, "read", _query_hazards,
+        ("未整改的隐患有哪些",),
+    ),
+    ToolSpec(
+        "query_documents",
+        "查询监理文书列表（可按文书类型筛选，如「有没有监理月报」）。",
+        {"doc_type": "文书类型关键词，如 监理月报/通知单", "keyword": "标题关键词"},
+        None, "read", _query_documents,
+        ("有没有监理月报",),
+    ),
+    ToolSpec(
+        "knowledge_search",
+        "在员工总结/报表等资料库中按语义检索历史和经验；问「以前怎么做的/有没有类似总结/资料库里怎么写的」时用。",
+        {"*query": "检索关键词或一句话", "top_k": "可选，返回条数 1-10", "kb_id": "可选，限定资料库 id"},
+        "knowledge_base", "read", _knowledge_search,
+        ("资料库里以前安全巡检怎么做的", "搜一下员工总结里关于验收的经验"),
+        concurrency_safe=True,
+    ),
+    ToolSpec(
+        "knowledge_read",
+        "读取 knowledge_search 命中的资料全文；需要看完整总结/报表而不是片段时用。",
+        {"*source_id": "knowledge_search 返回的 source_id", "source_entity_id": "可选，knowledge_search 返回的实体 id；优先用它读取", "max_chars": "可选，最多读取字符数"},
+        "knowledge_base", "read", _knowledge_read,
+        ("读一下 employee_summary.md 全文",),
+        concurrency_safe=True,
+    ),
+    ToolSpec(
+        "template_get",
+        "按记录类型和工程类型取监理统表、填格坐标；整理记录前先确认用哪张表、有哪些必填格。",
+        {"*record_type": "记录类型，如 旁站/巡视/监理日志", "project_type": "市政/房建，默认市政"},
+        "work_record", "read", _kb_template_get,
+        ("旁站记录用哪张表", "房建监理日志用哪张表"),
+        concurrency_safe=True,
+    ),
+    ToolSpec(
+        "rule_eval",
+        "按记录类型/工程类型/工序求值知识库规则：生成触发、选表、分类路由。",
+        {"*record_type": "记录类型", "project_type": "市政/房建", "process": "工序或施工内容"},
+        "work_record", "read", _kb_rule_eval,
+        ("水泥搅拌桩施工按什么记录", "深基坑开挖出哪张表"),
+        concurrency_safe=True,
+    ),
+    ToolSpec(
+        "validate_draft",
+        "校验记录草稿：必填字段、表式、禁写内容、问题处理格式。生成正式记录前必须调用。",
+        {"*record_type": "记录类型", "fields": "字段 JSON 对象", "text": "草稿正文",
+         "project_type": "市政/房建"},
+        "work_record", "read", _kb_validate_draft,
+        ("校验这条旁站记录草稿",),
+        concurrency_safe=True,
+    ),
+    ToolSpec(
+        "record_resolve",
+        "根据材料/工序判断候选记录类型；不要强行归类，返回候选与依据。",
+        {"*text": "材料摘要或工序描述"},
+        "work_record", "read", _kb_record_resolve,
+        ("水泥搅拌桩施工算什么记录", "深基坑开挖算什么记录"),
+        concurrency_safe=True,
+    ),
+    ToolSpec(
+        "process_path",
+        "在记录分流/审批流程图里查找从某个起点出发的路径。",
+        {"*start": "起点，如 工作台录入/记录/审批"},
+        "work_record", "read", _kb_process_path,
+        ("工作台录入之后怎么分流",),
+        concurrency_safe=True,
+    ),
+    ToolSpec(
+        "knowledge_query",
+        "按 kind 查询知识包：cases/fields/ontology/rules/templates；只读、简单过滤。",
+        {"*kind": "cases/fields/ontology/rules/templates", "filters": "过滤 JSON 对象",
+         "limit": "返回条数"},
+        "work_record", "read", _kb_knowledge_query,
+        ("查旁站记录字段", "查所有范本"),
+        concurrency_safe=True,
+    ),
+    ToolSpec(
+        "case_match",
+        "按工序/记录类型匹配 19 类旁站范本，返回可参考的写法。",
+        {"process": "工序", "record_type": "记录类型", "text": "材料摘要", "limit": "条数"},
+        "work_record", "read", _kb_case_match,
+        ("混凝土浇筑旁站范本",),
+        concurrency_safe=True,
+    ),
+    ToolSpec(
+        "text_search",
+        "在编译后的知识包文本中检索（案例/字段/规则/模板），返回 locator。",
+        {"*query": "检索词", "limit": "条数"},
+        "work_record", "read", _kb_text_search,
+        ("搜索旁站范本",),
+        concurrency_safe=True,
+    ),
+    ToolSpec(
+        "read_source",
+        "按知识包 locator 回查对象（doc/line/sheet/row）。",
+        {"doc": "文件名", "line": "行号", "sheet": "工作表", "row": "行号", "limit": "条数"},
+        "work_record", "read", _kb_read_source,
+        ("读每日资料生成规则第 97 行",),
+        concurrency_safe=True,
+    ),
+    ToolSpec(
+        "approval_get",
+        "查询知识包的审批对象：需审批/签认链/归档，返回节点 locator。",
+        {"kind": "approval_required/signoff_chain/archive/...", "query": "关键词", "limit": "条数"},
+        "work_record", "read", _kb_approval_get,
+        ("哪些记录需要总监签认",),
+        concurrency_safe=True,
+    ),
+    ToolSpec(
+        "table_query",
+        "只读查询 xlsx 表格行：按 sheet + 关键词，返回行号/单元格/locator。",
+        {"query": "关键词", "sheet": "工作表名", "limit": "行数"},
+        "work_record", "read", _kb_table_query,
+        ("查字段清单里的旁站行", "查验收要点"),
+        concurrency_safe=True,
+    ),
+    ToolSpec(
+        "approval_decide",
+        "判断记录是否需要审批：无 applies_to 时返回 needs_review，不猜。",
+        {"record_type": "记录类型", "project_type": "工程类型", "facts": "事实对象"},
+        "work_record", "read", _kb_approval_decide,
+        ("这条旁站记录要不要总监签认",),
+        concurrency_safe=True,
+    ),
+    ToolSpec(
+        "read_spill",
+        "读取被输出预算裁剪的完整工具结果片段（spill_id/offset/limit）。",
+        {"*spill_id": "裁剪返回的 spill_id", "offset": "字符偏移", "limit": "字符数"},
+        "work_record", "read", _read_spill,
+        ("读取 spill 全文",),
+        concurrency_safe=True,
+    ),
+    ToolSpec(
+        "search_acceptance_items",
+        "按关键工序/部位/用户描述检索本地验收清单候选与验收要点（证据来源）。用于先找可选工序，不做规则猜测。",
+        {"*query": "关键工序/部位/现场描述", "material": "图片观察或材料摘要（可选）", "prefer_kind": "房建/市政（可选）", "limit": "返回条数，默认5"},
+        None, "read", search_acceptance_items,
+        ("钢筋安装 验收要点",),
+        concurrency_safe=True,
+    ),
+    ToolSpec(
+        "resolve_acceptance_scope",
+        "路线A：基于用户描述+现场观察+本地验收清单候选，由模型理解并输出关键工序、验收类型、验收要点、缺失信息。"
+        "无水印时不要猜水印字段；信息不足时返回 ask_user 问题。结果仅作为提案依据，不能直接写库。",
+        {"*message": "用户原话/本次任务描述", "material": "图片观察、水印/OCR、文档摘要（可选）", "prefer_kind": "房建/市政（可选）"},
+        None, "read", resolve_acceptance_scope,
+        ("帮我做这段钢筋绑扎的验收记录",),
+        concurrency_safe=True,
+    ),
+    ToolSpec(
+        "query_regulation",
+        "检索规范依据（规范/标准/条文问答）。问「规范怎么要求」「依据是哪条」时用。",
+        {"*keyword": "检索关键词", "question": "用户原始问法（可省略）"},
+        None, "read", _query_regulation,
+        ("模板支撑验收规范怎么要求",),
+    ),
+    ToolSpec(
+        "review_plan_doc",
+        "依据住建部「严重缺陷清单」（建办质〔2024〕63 号，80 条红线）审查危大工程专项施工方案，"
+        "逐条对照给出通过/不通过与整改建议。用户说「审查方案/审方案/按80条/核对严重缺陷/查方案缺什么」"
+        "且提供了方案正文时用。content 放方案全文（用户直接粘贴的文字，或已解析的文档内容）。",
+        {"*content": "方案全文/正文（用户粘贴或文档已解析的文本）",
+         "work_type": "工程类型（基坑/模板/起重/脚手架/拆除/暗挖/幕墙/人工挖孔桩/钢结构，可省略，服务端自动推断）"},
+        "work_record", "read", _review_plan_doc,
+        ("审查这份基坑专项施工方案", "帮我按严重缺陷清单查一下这个方案"),
+    ),
+    ToolSpec(
+        "query_weather",
+        "查询指定日期（默认今天）项目所在地天气。",
+        {"date": "日期 YYYY-MM-DD（可省略）"},
+        None, "read", _query_weather,
+        ("今天天气怎么样",),
+    ),
+    ToolSpec(
+        "navigate",
+        "打开系统页面（工作记录/巡视记录/验收记录/旁站记录/见证记录/隐患/隐患识别/文书/监理文书/台账/规范查询/拍照识别/待办/看板/资料库/知识库/省统表录入/平行检验/我的）。"
+        "用户说「打开XX」「查看XX」「XX页面」或只报一个页面名/功能名时用；不要追问用户想干什么，也不要当成知识问答。",
+        {"*page": "页面名，如 工作记录/台账/规范查询"},
+        None, "read", _navigate,
+        ("打开工作记录", "打开台账", "规范查询"),
+    ),
+)
+
+# 阶段二 step3：工具元数据归一化（Codex ToolSpec / DSH output schema）。
+# 只读工具标 concurrency_safe=True；所有工具统一声明输出约定 {ok, reply, ...}。
+#
+# 🔴 2026-12-09 修正：原先这里无条件用白名单覆盖 spec.concurrency_safe，
+# 导致 ToolSpec 里手写的 concurrency_safe=True 被静默改回 False——
+# search_acceptance_items / resolve_acceptance_scope 因此被踢出 V2 工具集，
+# 模型在对话页看不到验收检索工具，只能凭字面反问「部位+工序+验收类型」，
+# 验收要点检索链路整条失效。现改为「白名单 ∪ 显式声明」，
+# 显式声明优先，避免新加工具时白名单漏登记就静默掉出工具集。
+TOOLS = tuple(
+    replace(
+        spec,
+        concurrency_safe=bool(spec.concurrency_safe) or spec.name in _READ_TOOL_NAMES,
+        output_schema=spec.output_schema or _TOOL_OUTPUT_SCHEMA,
+    )
+    for spec in TOOLS
+)
+
+TOOLS = TOOLS + (
+    ToolSpec(
+        "skill_load",
+        "加载领域技能正文；材料复杂、需要记录整理方法时先加载对应技能。",
+        {"*name": "技能名，如 supervision-records"},
+        None, "read", _skill_load, concurrency_safe=True,
+    ),
+    ToolSpec(
+        "skill_read",
+        "读取技能内的参考文档；只读当前任务需要的 reference。",
+        {"*name": "技能名", "*path": "references/acceptance.md 这类相对路径"},
+        None, "read", _skill_read, concurrency_safe=True,
+    ),
+)
+
+
+TOOL_BY_NAME: dict[str, ToolSpec] = {t.name: t for t in TOOLS}
+
+
+def catalog_for_prompt() -> str:
+    return _catalog_for_prompt(TOOLS)
+
+
+
+
+async def dispatch(ctx: ToolContext, name: str, args: dict) -> dict:
+
+    spec = TOOL_BY_NAME.get(name)
+    if spec is None:
+        return _ok("我不太确定要执行哪个操作，你可以换个说法，或到对应页面手动操作。")
+    if spec.permission and not ctx.user.has_permission(spec.permission):
+        return _ok(f"你没有「{spec.permission}」权限，无法执行该操作，请联系项目负责人开通。")
+    try:
+        result = await spec.handler(ctx, args or {})
+        if name in _LIMIT_TOOL_NAMES and isinstance(result, dict):
+            from app.services import tool_output
+
+            result = tool_output.limit_result(result, name)
+        if name.startswith("attachment_") and isinstance(result, dict) and result.get("ok"):
+            try:
+                attachment_id = int((args or {}).get("id"))
+            except (TypeError, ValueError):
+                attachment_id = 0
+            if attachment_id:
+                ctx.read_attachment_ids.add(attachment_id)
+        return result
+    except Exception as exc:
+        logger.exception("agent 工具 %s 执行失败", name)
+        return _ok(f"执行「{spec.desc.split('（')[0]}」时出错：{getattr(exc, 'detail', None) or type(exc).__name__}。")
+
+

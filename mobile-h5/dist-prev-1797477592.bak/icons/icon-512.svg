@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 智监随行 PWA 应用图标 512x512 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 192 192">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#16a681"/>
+      <stop offset="1" stop-color="#085844"/>
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="44" fill="url(#bg)"/>
+  <text x="96" y="122" font-family="Microsoft YaHei, PingFang SC, Helvetica, Arial, sans-serif" font-size="94" font-weight="700" fill="#ffffff" text-anchor="middle">智</text>
+  <rect x="66" y="140" width="60" height="8" rx="4" fill="#ffc958"/>
+</svg>

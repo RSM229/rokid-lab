@@ -1,0 +1,3 @@
+NAME                       READY   STATUS    RESTARTS   AGE     IP           NODE                    NOMINATED NODE   READINESS GATES
+backend-5f7c99b98f-82nwd   1/1     Running   0          45s     10.244.0.8   desktop-control-plane   <none>           <none>
+mysql-0                    1/1     Running   0          3m21s   10.244.0.6   desktop-control-plane   <none>           <none>

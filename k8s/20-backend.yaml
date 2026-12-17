@@ -1,0 +1,108 @@
+# 后端：ConfigMap(非敏感配置) + Secret(密钥，命令行创建) + Deployment + Service
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-config
+  namespace: rokid-lab
+data:
+  TZ: "Asia/Shanghai"
+  DB_HOST: "mysql"
+  DB_PORT: "3306"
+  DB_USER: "root"
+  LLM_PROVIDER: "dashscope"
+  DASHSCOPE_BASE_URL: "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
+  DEFAULT_LLM_MODEL: "qwen3.7-plus"
+  STT_PROVIDER: "dashscope"
+  DEFAULT_STT_PROVIDER: "阿里云百炼"
+  DEFAULT_STT_BASE_URL: "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
+  DEFAULT_STT_MODEL_ID: "qwen-audio-3.0-asr-flash"
+  TTS_PROVIDER: "dashscope"
+  DEFAULT_TTS_PROVIDER: "阿里云百炼"
+  DEFAULT_TTS_BASE_URL: "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
+  DEFAULT_TTS_MODEL_ID: "qwen-audio-3.0-tts-plus"
+  DEFAULT_TTS_VOICE: "longanlingxi"
+  DEFAULT_LLM_BASE_URL: "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
+  DEFAULT_LLM_MODEL_ID: "qwen3.7-plus"
+  DEFAULT_VLM_PROVIDER: "华工"
+  AI_CENTER_ORG_ID: "65312e3f-7f62-4595-a82c-31d0acde616b"
+  AI_CENTER_ENVIRONMENT: "test"
+  DEFAULT_VLM_BASE_URL: "https://ai.sentripy.cn/api/v1/tools/hazard_vlm_detection/invoke-upload"
+  DEFAULT_VLM_MODEL_ID: "hazard_vlm_detection"
+  VLM_INPUT_NAME: "image"
+  ALLOW_PUBLIC_REGISTRATION: "true"
+  PUBLIC_REGISTRATION_ROLES: "inspector,special_supervisor"
+  STT_MOCK_MODE: "false"
+  VOLC_API_KEY: ""
+  VOLC_BASE_URL: ""
+  VOLC_MODEL: ""
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: rokid-lab
+  labels:
+    app: backend
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+        - name: backend
+          image: rokid-lab-backend:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: backend-config
+            - secretRef:
+                name: backend-secret
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8000
+            initialDelaySeconds: 20
+            periodSeconds: 15
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 2Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: rokid-lab
+  labels:
+    app: backend
+spec:
+  type: ClusterIP
+  selector:
+    app: backend
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000

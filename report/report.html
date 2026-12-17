@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>云原生运维实验报告：基于智监随行监理通系统的 Docker 监控与告警实践</title>
+<meta name="docx-page-size" content="A4">
+<style>
+:root {
+  /* 字体族 */
+  --ff-body: "SimSun", "宋体", serif;
+  --ff-head: "Microsoft YaHei", "微软雅黑", sans-serif;
+  --ff-mono: "Microsoft YaHei", "Consolas", monospace;
+  /* 字号 */
+  --fs-cover-kicker: 14pt;
+  --fs-cover-title: 30pt;
+  --fs-cover-subtitle: 15pt;
+  --fs-cover-meta: 12pt;
+  --fs-h1: 17pt;
+  --fs-h2: 13.5pt;
+  --fs-h3: 12pt;
+  --fs-body: 12pt;
+  --fs-table: 10.5pt;
+  --fs-caption: 10.5pt;
+  --fs-code: 9.5pt;
+  --fs-toc: 11pt;
+  /* 颜色 */
+  --color-primary: #1f4e79;
+  --color-accent: #2e75b6;
+  --color-text: #1f2937;
+  --color-muted: #5b6770;
+  --color-border: #b9c6d3;
+  --color-border-light: #d6dfe8;
+  --color-white: #ffffff;
+  --color-bg-soft: #f2f6fa;
+  --color-row-alt: #f5f8fb;
+  --color-code-bg: #f4f6f8;
+  --color-note-bg: #eef4fa;
+  --color-note-line: #2e75b6;
+  /* 间距 */
+  --spacing-paragraph: 0.45em;
+  --spacing-section: 1.1em;
+  --spacing-block: 0.7em;
+  --margin-page: 2.4cm;
+  --page-content-width: 16cm;
+}
+@page {
+  size: A4;
+  margin: 2.5cm 2.4cm 2.3cm 2.4cm;
+  @bottom-center { content: "— " counter(page) " —"; font-size: 9pt; color: #5b6770; }
+}
+@page cover {
+  size: A4;
+  margin: 2.5cm 2.4cm 2.3cm 2.4cm;
+  @bottom-center { content: none; }
+}
+section[role="cover"] { page: cover; }
+body { max-width: var(--page-content-width); margin-left: auto; margin-right: auto; }
+/* ---------- 封面 ---------- */
+.cover-kicker { margin: 5.2cm 0 0 0; text-align: center; text-indent: 0; font-family: var(--ff-head); font-size: var(--fs-cover-kicker); color: var(--color-accent); letter-spacing: 3pt; font-weight: 700; }
+.cover-title { margin: 22pt 0 0 0; text-align: center; text-indent: 0; font-family: var(--ff-head); font-size: var(--fs-cover-title); line-height: 1.35; color: var(--color-primary); font-weight: 700; }
+.cover-subtitle { margin: 20pt 0 0 0; text-align: center; text-indent: 0; font-family: var(--ff-head); font-size: var(--fs-cover-subtitle); line-height: 1.6; color: var(--color-text); }
+.cover-meta { margin: 8pt 0 0 0; text-align: center; text-indent: 0; font-family: var(--ff-head); font-size: var(--fs-cover-meta); line-height: 1.6; color: var(--color-text); }
+.cover-gap { margin: 46pt 0 0 0; text-align: center; text-indent: 0; font-size: 4pt; color: var(--color-white); }
+.cover-ver { margin: 16pt 0 0 0; text-align: center; text-indent: 0; font-family: var(--ff-head); font-size: 10pt; color: var(--color-muted); }
+/* ---------- 目录 ---------- */
+.toc-title { margin: 6pt 0 16pt 0; text-align: center; text-indent: 0; font-family: var(--ff-head); font-size: 18pt; font-weight: 700; color: var(--color-primary); letter-spacing: 4pt; }
+.toc-list, .toc-list ol, .toc-list ul { list-style: none; }
+.toc-list { margin: 0; padding: 0; }
+.toc-list > li { margin: 5pt 0 0 0; font-family: var(--ff-head); font-size: var(--fs-toc); line-height: 1.55; color: var(--color-text); }
+.toc-list > li > a { color: var(--color-primary); font-weight: 700; text-decoration: none; }
+.toc-list ol { margin: 2pt 0 3pt 0; padding: 0 0 0 1.6em; }
+.toc-list ol > li { font-family: var(--ff-body); font-size: var(--fs-toc); margin: 1pt 0 0 0; line-height: 1.5; color: var(--color-text); }
+.toc-list ol > li > a { color: var(--color-text); text-decoration: none; }
+/* ---------- 标题 ---------- */
+.h1 { margin: 14pt 0 8pt 0; font-family: var(--ff-head); font-size: var(--fs-h1); font-weight: 700; color: var(--color-primary); text-align: left; page-break-after: avoid; }
+.h2 { margin: 10pt 0 4pt 0; font-family: var(--ff-head); font-size: var(--fs-h2); font-weight: 700; color: var(--color-primary); text-align: left; page-break-after: avoid; }
+.h3 { margin: 8pt 0 3pt 0; font-family: var(--ff-head); font-size: var(--fs-h3); font-weight: 700; color: var(--color-text); text-align: left; page-break-after: avoid; }
+/* ---------- 正文 ---------- */
+.bp { margin: 0 0 var(--spacing-paragraph) 0; font-family: var(--ff-body); font-size: var(--fs-body); line-height: 1.65; color: var(--color-text); text-align: justify; text-indent: 2em; }
+.blank { margin: 0 0 2pt 0; font-size: var(--fs-body); }
+.note { margin: 4pt 0 7pt 0; padding: 6pt 9pt; border-left: 3pt solid var(--color-note-line); background: var(--color-note-bg); font-family: var(--ff-body); font-size: var(--fs-body); line-height: 1.6; color: var(--color-text); text-align: justify; text-indent: 0; }
+/* ---------- 列表 ---------- */
+.ul { margin: 0 0 var(--spacing-paragraph) 0; padding: 0; list-style-type: disc; }
+.ul .li { margin: 1pt 0 0 0; font-family: var(--ff-body); font-size: var(--fs-body); line-height: 1.6; color: var(--color-text); text-align: left; }
+.ol { margin: 0 0 var(--spacing-paragraph) 0; padding: 0; list-style-type: decimal; }
+.ol .li { margin: 1pt 0 0 0; font-family: var(--ff-body); font-size: var(--fs-body); line-height: 1.6; color: var(--color-text); text-align: left; }
+/* ---------- 图片 ---------- */
+.fig { margin: 7pt 0 2pt 0; text-align: center; text-indent: 0; }
+.cap { margin: 0 0 9pt 0; text-align: center; text-indent: 0; font-family: var(--ff-head); font-size: var(--fs-caption); color: var(--color-muted); line-height: 1.45; }
+/* ---------- 表格 ---------- */
+.tbl { width: 100%; margin: 5pt 0 10pt 0; border-collapse: collapse; }
+.tbl caption { margin: 0 0 4pt 0; text-align: left; font-family: var(--ff-head); font-size: var(--fs-caption); font-weight: 700; color: var(--color-primary); }
+.tbl th { padding: 4pt 5pt; border: 0.75pt solid var(--color-border); background: var(--color-primary); color: var(--color-white); font-family: var(--ff-head); font-size: var(--fs-table); font-weight: 700; text-align: left; line-height: 1.4; }
+.tbl td { padding: 3.5pt 5pt; border: 0.75pt solid var(--color-border-light); font-family: var(--ff-head); font-size: var(--fs-table); color: var(--color-text); text-align: left; line-height: 1.45; vertical-align: top; }
+.tbl tbody tr:nth-child(even) td { background: var(--color-row-alt); }
+.tbl .ctr { text-align: center; }
+.tbl .ok { color: #1c6b3a; font-weight: 700; }
+.tbl .wip { color: #8a5a00; font-weight: 700; }
+/* ---------- 代码 ---------- */
+.code { margin: 4pt 0 8pt 0; padding: 7pt 9pt; background: var(--color-code-bg); border: 0.75pt solid var(--color-border-light); font-family: var(--ff-mono); font-size: var(--fs-code); line-height: 1.5; color: var(--color-text); white-space: pre-wrap; text-align: left; }
+</style>
+</head>
+<body>
+
+<!-- ======================= 封面 ======================= -->
+<section role="cover">
+  <p class="cover-kicker">云原生运维 · 岗位实践报告</p>
+  <p class="cover-title">云原生运维实验报告</p>
+  <p class="cover-subtitle">基于"智监随行"监理通系统的<br>Docker 监控告警全链路实践（阶段 0）</p>
+  <p class="cover-gap">.</p>
+  <p class="cover-meta">实验环境：E:\rokid-lab（独立副本，prod 只读不改）</p>
+  <p class="cover-meta">实践日期：2026 年 12 月 17 日</p>
+  <p class="cover-meta">专业：网络工程　　姓名：＿＿＿＿＿＿　　学号：＿＿＿＿＿＿</p>
+  <p class="cover-ver">版本 v1.0 ｜ 附 10 张实测截图与 1 份 Loki 日志导出</p>
+</section>
+
+<!-- ======================= 目录 ======================= -->
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title">目　录</p>
+  <ol class="toc-list">
+    <li><a href="#ch1">一、实验背景与目标</a>
+      <ol>
+        <li><a href="#s1-1">（一）岗位能力差距与实验目标</a></li>
+        <li><a href="#s1-2">（二）实验约束与独立环境</a></li>
+        <li><a href="#s1-3">（三）实验完成情况概览</a></li>
+      </ol>
+    </li>
+    <li><a href="#ch2">二、实验环境与总体架构</a>
+      <ol>
+        <li><a href="#s2-1">（一）软硬件与工具环境</a></li>
+        <li><a href="#s2-2">（二）服务编排与端口清单</a></li>
+        <li><a href="#s2-3">（三）实验环境总体架构</a></li>
+      </ol>
+    </li>
+    <li><a href="#ch3">三、实验步骤与实施过程</a>
+      <ol>
+        <li><a href="#s3-1">（一）步骤 1：搭建独立实验环境</a></li>
+        <li><a href="#s3-2">（二）步骤 2：监控与告警栈接线</a></li>
+        <li><a href="#s3-3">（三）步骤 3：业务后端镜像固化</a></li>
+        <li><a href="#s3-4">（四）步骤 4：监控验收执行</a></li>
+        <li><a href="#s3-5">（五）步骤 5：告警演练</a></li>
+      </ol>
+    </li>
+    <li><a href="#ch4">四、验收结果与截图证据</a>
+      <ol>
+        <li><a href="#s4-1">（一）Prometheus 采集目标与告警规则</a></li>
+        <li><a href="#s4-2">（二）Alertmanager 告警触发与恢复</a></li>
+        <li><a href="#s4-3">（三）Grafana 运营看板</a></li>
+        <li><a href="#s4-4">（四）Explore 指标查询与 Loki 日志</a></li>
+        <li><a href="#s4-5">（五）阶段 0 验收结论</a></li>
+      </ol>
+    </li>
+    <li><a href="#ch5">五、问题定位与修复记录</a>
+      <ol>
+        <li><a href="#s5-1">（一）问题汇总一览</a></li>
+        <li><a href="#s5-2">（二）典型问题的排查过程</a></li>
+      </ol>
+    </li>
+    <li><a href="#ch6">六、后续计划：Kubernetes 迁移与 CI/CD</a>
+      <ol>
+        <li><a href="#s6-1">（一）阶段 1：启用 Kubernetes 集群</a></li>
+        <li><a href="#s6-2">（二）阶段 2：业务迁移到 Kubernetes</a></li>
+        <li><a href="#s6-3">（三）阶段 3：CI/CD 流水线</a></li>
+        <li><a href="#s6-4">（四）面试佐证材料清单</a></li>
+      </ol>
+    </li>
+    <li><a href="#ch7">七、附录</a>
+      <ol>
+        <li><a href="#s7-1">（一）lab 实验账号</a></li>
+        <li><a href="#s7-2">（二）常用命令速查</a></li>
+        <li><a href="#s7-3">（三）报告素材文件清单</a></li>
+      </ol>
+    </li>
+  </ol>
+</nav>
+</section>
+
+<!-- ======================= 正文 ======================= -->
+<section role="body" data-page-restart="1">
+
+<h1 id="ch1" class="h1">一、实验背景与目标</h1>
+
+<h2 id="s1-1" class="h2">（一）岗位能力差距与实验目标</h2>
+<p class="bp">本次实验面向云运维（云原生运维）岗位的校招要求，以"智监随行"监理通项目为载体，在 E 盘独立副本 E:\rokid-lab 中完成一套可演示、可复现的 Docker 监控告警实践。对照 2026 年校招云运维岗位 JD，项目经历与岗位要求之间存在三项主要差距：Kubernetes 容器编排、Prometheus/Grafana 监控告警体系、CI/CD 交付流水线。其中监控告警所需配置文件项目里已有，但从未接入 Compose 编排并验证，因此本实验选择先补齐这一项，并把真实操作过程、命令输出和问题排查整理成可佐证的截图证据。</p>
+
+<table class="tbl">
+  <caption>表 1-1　岗位能力差距与本实验对应实践</caption>
+  <thead>
+    <tr><th style="width:17%">岗位能力项</th><th style="width:28%">岗位要求</th><th style="width:37%">本实验对应实践</th><th style="width:18%">当前状态</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Linux / 容器基础</td><td>Docker、Compose 编排、网络、卷、镜像构建</td><td>11 个容器服务编排、自定义网络 lab-net、命名卷持久化、后端镜像重建</td><td class="ok">已验收</td></tr>
+    <tr><td>监控与告警</td><td>Prometheus 指标体系、告警规则、Grafana 看板、日志聚合</td><td>Prometheus + Alertmanager + Grafana + Loki + Promtail + node-exporter + alert-sink 全链路</td><td class="ok">阶段 0 已验收</td></tr>
+    <tr><td>Kubernetes</td><td>容器编排、发布升级、故障自愈、探针</td><td>阶段 1–2：Docker Desktop 启用 K8s，业务迁移 Deployment / Service / PVC 并演练自愈</td><td class="wip">进行中（待集群就绪）</td></tr>
+    <tr><td>CI/CD</td><td>流水线自动构建、镜像推送、滚动发布</td><td>阶段 3：GitHub Actions + 本地镜像仓库 + kubectl rollout</td><td class="wip">已规划</td></tr>
+  </tbody>
+</table>
+
+<h2 id="s1-2" class="h2">（二）实验约束与独立环境</h2>
+<p class="bp">实验全程遵循三条约束。第一，只修改 E:\rokid-lab 独立副本，D:\rokid 下的生产版本保持只读，不修改任何文件；第二，实验环境只保留 web 管理端与 H5 移动端两个业务入口，其余端与无关目录不纳入本次实验；第三，所有结论以接口返回码、页面渲染结果和导出文件为准，不以口头描述代替验证。这样一来，实验即使出现误操作也不会影响生产环境，排查过程可以放心复现。</p>
+<p class="note">数据来源说明：lab 数据库通过只读导出 prod 的 gdjl 快照导入本地 MySQL 容器，仅用于实验演示；账号、密码均为实验环境专用，不用于任何线上系统。</p>
+
+<h2 id="s1-3" class="h2">（三）实验完成情况概览</h2>
+<p class="bp">截至本报告撰写时，阶段 0（监控与告警）已完成并验收通过，阶段 1（Kubernetes 启用）此前因 Docker Desktop 拉取初始化镜像直连 docker.io 超时失败，已完成原因定位、镜像加速配置与镜像预拉取，待重启 Docker Desktop 后重试。已取得的核心结果如下：</p>
+<ul class="ul">
+  <li class="li">Prometheus 两个采集目标（gdjl-backend、node）全部 UP，8 条告警规则全部加载成功；</li>
+  <li class="li">删除后端容器 / 停止 backend 后，Alertmanager 成功收到 GdjlBackendDown 告警（critical，Firing），恢复后告警清除；</li>
+  <li class="li">Grafana 的 GDJL Overview 看板 11 个面板全部有数据；Explore 中 Prometheus 指标查询与 Loki 日志查询均返回结果；</li>
+  <li class="li">Loki 单次查询返回 1000 行日志，导出文件共 1005 行，标签 job=gdjl-backend、service_name=gdjl-backend。</li>
+</ul>
+
+<h1 id="ch2" class="h1">二、实验环境与总体架构</h1>
+
+<h2 id="s2-1" class="h2">（一）软硬件与工具环境</h2>
+<p class="bp">实验在个人 Windows 电脑上完成，所有服务通过 Docker Desktop 运行，前端构建与浏览器验收分别使用 Node.js 与本机 Chrome / Edge，便于复现与截图。具体环境如下表所示。</p>
+
+<table class="tbl">
+  <caption>表 2-1　实验软硬件与工具环境</caption>
+  <thead>
+    <tr><th style="width:22%">类别</th><th style="width:38%">版本 / 配置</th><th style="width:40%">用途</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>操作系统</td><td>Windows 11（Git Bash / PowerShell）</td><td>实验主环境</td></tr>
+    <tr><td>容器运行时</td><td>Docker Desktop，Engine 29.7.2，WSL2 后端</td><td>运行全部容器、构建镜像</td></tr>
+    <tr><td>容器编排</td><td>Docker Compose（docker-compose.yml）</td><td>11 个服务的编排与生命周期管理</td></tr>
+    <tr><td>后端镜像</td><td>Python 3.12 + FastAPI + uvicorn（rokid-lab-backend:local）</td><td>业务 API 与 /metrics 暴露</td></tr>
+    <tr><td>数据库</td><td>mysql:8.0，库名 gdjl</td><td>业务数据存储与快照导入</td></tr>
+    <tr><td>监控组件</td><td>Prometheus v3.6.0、Alertmanager v0.27.0、Grafana 11.3.0</td><td>指标采集、告警、可视化</td></tr>
+    <tr><td>日志组件</td><td>Loki 3.2.1、Promtail 3.2.1</td><td>日志采集、存储与查询</td></tr>
+    <tr><td>主机监控</td><td>node-exporter v1.8.2</td><td>CPU、内存、磁盘、负载指标</td></tr>
+    <tr><td>前端构建</td><td>Node.js 22，Vite，Vue 3（Element Plus / Vant）</td><td>web 后台与 H5 构建</td></tr>
+    <tr><td>镜像与依赖源</td><td>docker.m.daocloud.io；pip 阿里云源；apt 清华源</td><td>解决国内网络拉取与安装</td></tr>
+  </tbody>
+</table>
+
+<h2 id="s2-2" class="h2">（二）服务编排与端口清单</h2>
+<p class="bp">实验室环境与原项目共用一台电脑，因此所有对外端口重新规划，避免与生产环境冲突：MySQL 使用 3318、backend 使用 6181、nginx 使用 8081（HTTP）和 8443（HTTPS）、Grafana 使用 3001。Compose 内不再指定 container_name，并全部加入自定义网络 lab-net，容器之间通过服务名（backend、mysql、loki、alertmanager、alert-sink 等）完成 DNS 解析。各服务清单见表 2-2。</p>
+
+<table class="tbl">
+  <caption>表 2-2　lab 环境容器服务与端口清单</caption>
+  <thead>
+    <tr><th style="width:14%">服务</th><th style="width:26%">镜像 / 构建</th><th style="width:20%">宿主端口 → 容器端口</th><th style="width:32%">作用</th><th style="width:8%">状态</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>mysql</td><td>mysql:8.0</td><td>3318 → 3306</td><td>业务库 gdjl，健康检查通过</td><td>Up (healthy)</td></tr>
+    <tr><td>backend</td><td>build ./cloud-backend → rokid-lab-backend:local</td><td>6181 → 8000</td><td>FastAPI 业务接口与 /metrics 指标暴露</td><td>Up</td></tr>
+    <tr><td>nginx</td><td>nginx:alpine</td><td>8081 → 80；8443 → 443</td><td>web 与 H5 静态托管、/api 反向代理</td><td>Up</td></tr>
+    <tr><td>prometheus</td><td>prom/prometheus:v3.6.0</td><td>9090 → 9090</td><td>抓取 backend/node 指标、评估告警规则</td><td>Up (healthy)</td></tr>
+    <tr><td>alertmanager</td><td>prom/alertmanager:v0.27.0</td><td>9093 → 9093</td><td>告警分组、抑制与 webhook 路由</td><td>Up</td></tr>
+    <tr><td>grafana</td><td>grafana/grafana:11.3.0</td><td>3001 → 3000</td><td>看板展示与 Explore 查询</td><td>Up</td></tr>
+    <tr><td>loki</td><td>grafana/loki:3.2.1</td><td>3100 → 3100</td><td>日志聚合存储与查询接口</td><td>Up</td></tr>
+    <tr><td>promtail</td><td>grafana/promtail:3.2.1</td><td>无对外端口</td><td>采集 /var/log/gdjl/*.log 推送 Loki</td><td>Up</td></tr>
+    <tr><td>node-exporter</td><td>prom/node-exporter:v1.8.2</td><td>容器内 9100</td><td>宿主机 CPU / 内存 / 磁盘 / 负载指标</td><td>Up</td></tr>
+    <tr><td>alert-sink</td><td>python:3.12-slim</td><td>无对外端口</td><td>接收 Alertmanager webhook，告警落盘</td><td>Up</td></tr>
+  </tbody>
+</table>
+
+<h2 id="s2-3" class="h2">（三）实验环境总体架构</h2>
+<p class="bp">整体分为三层：最上方是浏览器访问的 web 管理后台与 H5 移动端；中间是 Nginx 接入层，负责静态资源托管与 /api 反向代理；下方是业务后端与 MySQL，以及与之同网部署的整套可观测性组件。指标从 backend 的 /metrics 和 node-exporter 进入 Prometheus，经 8 条规则评估后推送 Alertmanager，再经 webhook 落盘到 alert-sink；日志由 Promtail 采集 app.log 推送到 Loki；Grafana 同时接入 Prometheus 与 Loki 作为数据源。</p>
+<p class="fig"><img src="E:/rokid-lab/report/assets/00-architecture.png" width="580" alt="lab 实验环境总体架构图"></p>
+<p class="cap">图 2-1　智监随行 Lab 实验环境总体架构（E:\rokid-lab）</p>
+
+<h1 id="ch3" class="h1">三、实验步骤与实施过程</h1>
+
+<h2 id="s3-1" class="h2">（一）步骤 1：搭建独立实验环境</h2>
+<p class="bp">第一步是把生产项目复制为独立副本，并把基础设施配置改造为 lab 版本。复制完成后将 Compose 文件重写为本实验的编排：移除固定 container_name，全部服务加入 lab-net 自定义网络，MySQL、backend、nginx、Grafana 等端口整体平移，各监控配置文件中的主机名统一改为 Compose 服务名（backend、loki、alertmanager、alert-sink）。Nginx 的 upstream 指向 backend:8000，同时把 /api 请求反代到后端；前端静态资源方面，index.html 与 SPA 路由改为 no-cache, no-store, must-revalidate，带内容哈希的 assets 保持 immutable 长缓存，/mobile（不带斜杠）301 跳转到 /mobile/。</p>
+<p class="bp">其后为 lab 准备可登录的演示数据：从生产库只读导出 gdjl 快照并导入 lab 的 MySQL，补建演示项目"演示工程（lab）"（编号 LAB-DEMO-001），修复快照缺失的 documents.signoff_initiator_id 字段，并准备超级管理员账号。相关关键命令如下：</p>
+<pre class="code"># 1. 启动业务与监控服务
+docker compose up -d
+docker compose ps --format "table {{.Service}}\t{{.Status}}\t{{.Ports}}"
+
+# 2. 从 prod 只读导出 gdjl 快照并导入 lab（3318）
+docker exec rokid-lab-mysql-1 sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --databases gdjl' > gdjl.sql
+MSYS_NO_PATHCONV=1 docker exec -i rokid-lab-mysql-1 sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD"' < gdjl.sql
+
+# 3. 验证业务入口与反代
+curl.exe -s -o NUL -w "%{http_code}\n" http://localhost:8081/mobile/
+curl.exe -s -X POST -H "Content-Type: application/json" -d "{\"username\":\"h5demo\",\"password\":\"H5demo@2026\"}" http://localhost:8081/api/auth/login</pre>
+<p class="bp">本步骤完成后，web 后台（http://localhost:8081/）与 H5（http://localhost:8081/mobile/）均可正常打开和登录，页面访问均经由 Nginx 进入后端，为后续监控接入提供了稳定入口。</p>
+
+<h2 id="s3-2" class="h2">（二）步骤 2：监控与告警栈接线</h2>
+<p class="bp">第二步把项目原始 monitoring 目录中"写好但未通电"的配置真正接入 Compose，并逐项对齐服务名与卷挂载。Prometheus 配置两个抓取任务：gdjl-backend 抓取 backend:8000/metrics，node 抓取 node-exporter:9100，抓取与规则评估间隔均为 15s；告警规则文件指向 /etc/prometheus/alerts.yml，Alertmanager 地址指向 alertmanager:9093。</p>
+<pre class="code">scrape_configs:
+  - job_name: gdjl-backend
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["backend:8000"]
+  - job_name: node
+    static_configs:
+      - targets: ["node-exporter:9100"]</pre>
+<p class="bp">告警规则共 8 条，覆盖服务可用性、HTTP 错误率、接口延迟、调度器选主、模型队列、数据库连接池、Redis 与备份时效，具体见表 3-1。Alertmanager 按 alertname 分组，经 webhook 发送至 http://alert-sink:8080/alert，alert-sink 把告警写入 /app/var/logs/alerts.log。Grafana 通过 provisioning 自动注入 Prometheus 与 Loki 两个数据源，并加载 GDJL Overview 看板，看板文件每 30 秒轮询更新。</p>
+
+<table class="tbl">
+  <caption>表 3-1　Prometheus 告警规则清单（共 8 条）</caption>
+  <thead>
+    <tr><th style="width:22%">规则名</th><th style="width:38%">表达式（核心条件）</th><th style="width:14%">持续 for</th><th style="width:14%">级别</th><th style="width:12%">lab 状态</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>GdjlBackendDown</td><td>up{job="gdjl-backend"} == 0</td><td>1m</td><td>critical</td><td>已触发并恢复</td></tr>
+    <tr><td>GdjlHigh5xx</td><td>5xx 请求速率占比 &gt; 0.01</td><td>5m</td><td>warning</td><td>已加载</td></tr>
+    <tr><td>GdjlHttpP95High</td><td>HTTP 请求耗时 p95 &gt; 0.5s</td><td>10m</td><td>warning</td><td>已加载</td></tr>
+    <tr><td>GdjlSchedulerLeaderMissing</td><td>sum(gdjl_scheduler_leader) &lt; 1</td><td>2m</td><td>critical</td><td>已加载</td></tr>
+    <tr><td>GdjlModelQueueHigh</td><td>模型队列等待 p95 &gt; 1s</td><td>10m</td><td>warning</td><td>已加载</td></tr>
+    <tr><td>GdjlDbPoolHigh</td><td>gdjl_db_pool_checked_out &gt; 20</td><td>5m</td><td>warning</td><td>已加载</td></tr>
+    <tr><td>GdjlRedisDown</td><td>max(gdjl_redis_up) == 0</td><td>2m</td><td>critical</td><td>lab 无 Redis，预期 active</td></tr>
+    <tr><td>GdjlBackupStale</td><td>time() - 备份成功时间戳 &gt; 90000s</td><td>10m</td><td>critical</td><td>已加载</td></tr>
+  </tbody>
+</table>
+
+<p class="bp">日志链路的接线阶段发现 Loki 一直查不到任何日志。排查确认 Prometheus 与 Grafana 正常，Loki job 标签为空；查看容器日志发现 Promtail 未使用挂载进容器的配置文件，而是使用内置默认配置只扫描容器自身的 /var/log。在 Compose 的 promtail 服务补充启动参数 command: -config.file=/etc/promtail/promtail.yml 并重建后，Loki 立即出现 job="gdjl-backend" 的日志流。另外，node-exporter 原挂载根路径 "/" 在 Windows Docker 上无法采集，改为挂载 c:\ 后主机指标恢复。</p>
+
+<h2 id="s3-3" class="h2">（三）步骤 3：业务后端镜像固化</h2>
+<p class="bp">在接入监控的过程中，曾出现 backend 容器 /metrics 与 gdjl_* 指标缺失的问题，原因是镜像内未安装 prometheus-client，当时采用容器内临时 pip 安装才让指标暴露生效；但临时安装不会进入镜像，容器重建后会再次丢失。为固化成果，在 Compose 的 backend 服务增加 build: ./cloud-backend，执行 docker compose build backend 重新构建镜像 rokid-lab-backend:local（首次构建耗时约 463 秒，pip 走阿里云源、apt 走清华源）。重建并重新启动 backend 后，/metrics 返回 200，指标由镜像自带依赖提供，不再依赖临时安装。实测 /metrics 探活输出见图 3-1。</p>
+<p class="fig"><img src="E:/rokid-lab/report/assets/05-metrics-200.png" width="520" alt="后端 metrics 探活返回 HTTP 200"></p>
+<p class="cap">图 3-1　镜像重建后访问 /metrics 返回 HTTP 200</p>
+
+<h2 id="s3-4" class="h2">（四）步骤 4：监控验收执行</h2>
+<p class="bp">监控栈就绪后，按"先采集、再规则、后展示"的顺序执行验收。验收前先制造一定请求流量，使 5 分钟速率类指标有数据：对后端 /docs 连续发 20 次请求。随后依次检查 Prometheus Targets、Rules、Grafana 看板以及 Explore 中的 Prometheus 与 Loki 查询。具体动作与预期结果见表 3-2。</p>
+
+<table class="tbl">
+  <caption>表 3-2　阶段 0 监控验收动作与结果</caption>
+  <thead>
+    <tr><th style="width:18%">验收项</th><th style="width:44%">地址 / 命令</th><th style="width:38%">预期与实测结果</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>采集目标</td><td>http://localhost:9090/targets</td><td>gdjl-backend 与 node 两个 target 均为 UP（2/2）</td></tr>
+    <tr><td>告警规则</td><td>http://localhost:9090/rules</td><td>8 条规则 loaded，状态 OK</td></tr>
+    <tr><td>Grafana 看板</td><td>http://localhost:3001/d/gdjl-overview/gdjl-overview</td><td>11 个面板全部有折线，无 No data</td></tr>
+    <tr><td>Prometheus 查询</td><td>Explore → Prometheus → Code：rate(gdjl_http_requests_total[5m])</td><td>出折线，图例含 method、path、status 标签</td></tr>
+    <tr><td>Loki 日志查询</td><td>Explore → Loki → Code：{job="gdjl-backend"}</td><td>返回日志行，标签 filename=/var/log/gdjl/app.log</td></tr>
+  </tbody>
+</table>
+
+<pre class="code"># 制造请求流量，再查看 5 分钟速率指标
+1..20 | ForEach-Object { curl.exe -s http://localhost:6181/docs | Out-Null }
+curl.exe -s "http://localhost:9090/api/v1/query?query=rate(gdjl_http_requests_total%5B5m%5D)"
+
+# 校验后端指标与健康接口
+curl.exe -s -o NUL -w "metrics: %{http_code}\n" http://localhost:6181/metrics</pre>
+
+<h2 id="s3-5" class="h2">（五）步骤 5：告警演练</h2>
+<p class="bp">最后验证告警链路的"触发—通知—恢复"闭环。先停止 backend 服务，Prometheus 在下一个抓取周期判定 up{job="gdjl-backend"} == 0，持续 1 分钟后规则进入 Firing 状态并推送给 Alertmanager；在 Alertmanager 页面（http://localhost:9093）可看到 GdjlBackendDown（severity=critical）为 Firing。随后重新启动 backend，采集目标恢复 UP，告警随之恢复（Resolved）。执行命令如下：</p>
+<pre class="code">cd E:\rokid-lab
+docker compose stop backend
+# 约 1.5 分钟后打开 http://localhost:9093 查看 GdjlBackendDown → Firing 并截图
+docker compose start backend
+# 恢复后 Targets 回到 UP，Alertmanager 告警清除</pre>
+<p class="bp">需要说明的是，lab 环境没有部署 Redis，因此 GdjlRedisDown 告警在当前环境会保持 active；这属于预期现象，面试展示时可作为"按环境裁剪告警规则"的说明素材。</p>
+
+<h1 id="ch4" class="h1">四、验收结果与截图证据</h1>
+
+<h2 id="s4-1" class="h2">（一）Prometheus 采集目标与告警规则</h2>
+<p class="bp">Prometheus 的 Targets 页面显示两个采集目标状态均为 UP：gdjl-backend 的实例地址为 backend:8000，node 的实例地址为 node-exporter:9100，抓取错误数为 0。Rules 页面显示 8 条规则共 1 个评估组，规则名称与表 3-1 一致，页面状态全部为 OK，说明规则语法和加载均正常。</p>
+<p class="fig"><img src="E:/rokid-lab/report/assets/01-prometheus-targets.png" width="560" alt="Prometheus Targets 页面"></p>
+<p class="cap">图 4-1　Prometheus Targets：gdjl-backend 与 node 两个采集目标均为 UP</p>
+<p class="fig"><img src="E:/rokid-lab/report/assets/02-prometheus-rules.png" width="560" alt="Prometheus Rules 页面"></p>
+<p class="cap">图 4-2　Prometheus Rules：8 条告警规则全部加载且状态 OK</p>
+
+<h2 id="s4-2" class="h2">（二）Alertmanager 告警触发与恢复</h2>
+<p class="bp">停止 backend 约 1.5 分钟后，Alertmanager 页面出现 1 条活动告警：alertname 为 GdjlBackendDown，severity 为 critical，job 为 gdjl-backend，状态为 Firing，与规则设计的"up == 0 持续 1 分钟"一致。重新启动 backend 后再次查看，页面显示无告警组（No alert groups found），说明告警已自动恢复；同时 Prometheus Targets 回到 2/2 UP。</p>
+<p class="fig"><img src="E:/rokid-lab/report/assets/03-alertmanager-firing.png" width="560" alt="Alertmanager 告警触发状态"></p>
+<p class="cap">图 4-3　告警触发：GdjlBackendDown（critical）处于 Firing 状态</p>
+<p class="fig"><img src="E:/rokid-lab/report/assets/04-alertmanager-recovered.png" width="560" alt="Alertmanager 恢复后状态"></p>
+<p class="cap">图 4-4　告警恢复：重新启动 backend 后，Alertmanager 活动告警清除</p>
+
+<h2 id="s4-3" class="h2">（三）Grafana 运营看板</h2>
+<p class="bp">Grafana 的 GDJL Overview 看板共 11 个面板，全部使用 Prometheus 数据源，时间范围选择 Last 6 hours（截图中横轴覆盖 07:00 至 12:30）。其中业务指标来自 backend 暴露的自定义指标 gdjl_*，主机指标来自 node-exporter，进程指标来自 backend 的 process_*。面板与查询表达式对照见表 4-1，页面截图见图 4-5 至图 4-7。</p>
+
+<table class="tbl">
+  <caption>表 4-1　GDJL Overview 看板面板与查询对照（11 个）</caption>
+  <thead>
+    <tr><th style="width:20%">面板</th><th style="width:52%">查询表达式</th><th style="width:28%">数据来源</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>HTTP RPS</td><td>sum(rate(gdjl_http_requests_total[1m]))</td><td>backend 自定义指标</td></tr>
+    <tr><td>HTTP p95</td><td>histogram_quantile(0.95, sum(rate(gdjl_http_request_duration_seconds_bucket[5m])) by (le))</td><td>backend 直方图</td></tr>
+    <tr><td>Event loop lag (s)</td><td>gdjl_event_loop_lag_seconds</td><td>backend 运行时指标</td></tr>
+    <tr><td>Scheduler leader</td><td>max(gdjl_scheduler_leader)</td><td>backend 调度器选主</td></tr>
+    <tr><td>DB pool checked out</td><td>max(gdjl_db_pool_checked_out)</td><td>backend 数据库连接池</td></tr>
+    <tr><td>Targets up</td><td>sum(up)</td><td>Prometheus 自身采集状态</td></tr>
+    <tr><td>Backend RSS (MiB)</td><td>process_resident_memory_bytes{job="gdjl-backend"} / 1024 / 1024</td><td>backend 进程指标</td></tr>
+    <tr><td>Node CPU usage (%)</td><td>100 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100</td><td>node-exporter</td></tr>
+    <tr><td>Node disk available (GiB)</td><td>node_filesystem_avail_bytes / 1024 / 1024 / 1024</td><td>node-exporter</td></tr>
+    <tr><td>Node load1</td><td>node_load1</td><td>node-exporter</td></tr>
+    <tr><td>Node available memory GiB</td><td>node_memory_MemAvailable_bytes / 1024 / 1024 / 1024</td><td>node-exporter</td></tr>
+  </tbody>
+</table>
+
+<p class="fig"><img src="E:/rokid-lab/report/assets/06-grafana-dashboard-top.png" width="580" alt="Grafana 看板上半部分"></p>
+<p class="cap">图 4-5　GDJL Overview 看板（上）：HTTP RPS、HTTP p95、Event loop lag、Scheduler leader</p>
+<p class="fig"><img src="E:/rokid-lab/report/assets/07-grafana-dashboard-mid.png" width="580" alt="Grafana 看板中部"></p>
+<p class="cap">图 4-6　GDJL Overview 看板（中）：DB pool checked out、Targets up、Backend RSS、Node CPU usage、Node disk available</p>
+<p class="fig"><img src="E:/rokid-lab/report/assets/08-grafana-dashboard-bottom.png" width="580" alt="Grafana 看板下半部分"></p>
+<p class="cap">图 4-7　GDJL Overview 看板（下）：Node disk available、Node load1、Node available memory GiB</p>
+
+<p class="bp">看板初版中有 4 个面板显示 No data，分别是 Model slots in use、MySQL connections、MySQL buffer pool reads/s、Nginx active connections。经查这些面板依赖的是生产环境才有的指标（MySQL exporter、Nginx exporter 以及 model_slots 指标），lab 中并不存在对应指标。为避免看板留白并保证数据真实，已把这 4 个面板改为 lab 中实际存在的指标：Event loop lag、Backend RSS、Node CPU usage、Node disk available。修改后重启 Grafana 并逐一调用 Prometheus 查询接口验证，11 个面板全部返回 1 条序列以上，无空面板。</p>
+
+<h2 id="s4-4" class="h2">（四）Explore 指标查询与 Loki 日志</h2>
+<p class="bp">在 Grafana Explore 中使用 Prometheus 数据源，Code 模式查询 rate(gdjl_http_requests_total[5m])，页面返回时间序列折线，图例显示实例 instance=backend:8000、job=gdjl-backend 以及 method、path、status 等标签，能够定位到具体接口（如 /api/agent/conversations、/api/auth/join-projects 等）的请求速率，结果见图 4-8。</p>
+<p class="fig"><img src="E:/rokid-lab/report/assets/09-grafana-explore-prometheus.png" width="580" alt="Grafana Explore 查询 Prometheus 指标"></p>
+<p class="cap">图 4-8　Explore 查询 Prometheus 指标：rate(gdjl_http_requests_total[5m])</p>
+<p class="bp">在 Explore 中切换到 Loki 数据源，Code 模式查询 {job="gdjl-backend"}，页面下方 Logs 面板返回日志行与日志量柱状图，公共标签为 job=gdjl-backend、service_name=gdjl-backend、filename=/var/log/gdjl/app.log，结果见图 4-9。同时从 Explore 导出了日志文件，共 1005 行，表头记录本次查询到达 1000 行上限，日志覆盖所选 1 小时时间范围的 25.20%（15 分 7 秒）；后续重查覆盖比例升至 57.40%（34 分 26 秒）。日志节选如下：</p>
+<p class="fig"><img src="E:/rokid-lab/report/assets/10-grafana-explore-loki.png" width="580" alt="Grafana Explore 查询 Loki 日志"></p>
+<p class="cap">图 4-9　Explore 查询 Loki 日志：{job="gdjl-backend"}</p>
+<pre class="code">Common labels: {"filename":"/var/log/gdjl/app.log","job":"gdjl-backend","service_name":"gdjl-backend"}
+Line limit: "1000 reached, received logs cover 25.20% (15min 7sec) of your selected time range (1h)"
+2026-12-17 12:35:38.398  2026-12-04 01:57:02 INFO [app.services.daily_diary_service] [文书队列] 入队完成 ...
+2026-12-17 12:35:38.398  2026-12-03 18:06:45 WARNING [app.services.quality_guard] [质量守护] 判超时任务 1 条 ...
+2026-12-17 12:35:38.398  2026-12-03 16:16:22 INFO [app.services.rag_index] [RAG] 增量刷新（clean）...
+2026-12-17 12:35:38.398  2026-12-03 16:14:45 INFO [app.main] [RAG] 预热结果：{'embedding': False, 'tokenizer': True, 'chunks': 360}</pre>
+
+<h2 id="s4-5" class="h2">（五）阶段 0 验收结论</h2>
+<p class="bp">综合上述截图与导出日志，阶段 0 的验收项全部通过：采集侧 2/2 目标 UP，规则侧 8 条规则 loaded，告警侧完成了一次真实的 Firing 与恢复闭环，展示侧看板 11 个面板均有数据且 Explore 的指标、日志查询均可返回结果。阶段 0 的产出为 10 张实测截图与 1 份 Loki 日志导出文件，可直接作为云运维岗位"监控告警"能力的面试佐证材料。</p>
+
+<h1 id="ch5" class="h1">五、问题定位与修复记录</h1>
+
+<h2 id="s5-1" class="h2">（一）问题汇总一览</h2>
+<p class="bp">实验过程中共遇到九类问题，覆盖了前端缓存、前端路由、接口校验、日志采集、Grafana 查询方式、看板指标、后端镜像依赖以及 Kubernetes 启用。每个问题都定位到具体根因并完成修复，汇总见表 5-1。</p>
+
+<table class="tbl">
+  <caption>表 5-1　实验问题定位与修复记录</caption>
+  <thead>
+    <tr><th style="width:5%">序号</th><th style="width:20%">现象</th><th style="width:30%">根因</th><th style="width:29%">修复方式</th><th style="width:16%">结果</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="ctr">1</td><td>H5 打开白屏、普通刷新无效</td><td>Nginx 曾给 /mobile/ 的 index.html 下发长缓存 immutable，浏览器缓存了旧入口页，其引用的旧 JS 哈希已不存在</td><td>index.html 与 SPA 路由改为 no-cache, no-store, must-revalidate；hashed assets 保持 immutable；/mobile 不带斜杠 301 到 /mobile/</td><td>可加载</td></tr>
+    <tr><td class="ctr">2</td><td>H5 页面"没反应"、主线程卡死</td><td>路由守卫在未登录时跳到父路由 Login，但父路由未配置 meta.requireAuth:false，守卫再次判定需要登录，形成死循环</td><td>给 Login 父路由补 meta: { requireAuth: false }，跳转目标改为子路由 LoginPage</td><td>登录页正常渲染</td></tr>
+    <tr><td class="ctr">3</td><td>H5 登录接口返回 400</td><td>H5 登录固定传 role: ''，后端将空字符串当作非法角色拒绝</td><td>role 为空时不传该字段，与 web 端保持一致</td><td>登录成功跳转 /mobile/agent</td></tr>
+    <tr><td class="ctr">4</td><td>Loki 查不到任何日志</td><td>Compose 中 promtail 挂载了配置但未传 -config.file，Promtail 使用默认配置只采集容器自身 /var/log</td><td>promtail 增加 command: -config.file=/etc/promtail/promtail.yml 并重建</td><td>Loki 出现 job=gdjl-backend 日志流</td></tr>
+    <tr><td class="ctr">5</td><td>Explore 查询 No data</td><td>页面停在 Builder 模式且 Metric 为空；Loki 的 URL 中 datasource uid 使用了名称而非实际自动生成的 uid</td><td>切换 Code 模式直接输入表达式；URL 使用 Loki 真实 uid，并通过 Code 查询验证</td><td>Prometheus 出图，Loki 出日志</td></tr>
+    <tr><td class="ctr">6</td><td>看板 4 个面板 No data</td><td>面板依赖 prod 才有的 mysqld-exporter、nginx-exporter 与 gdjl_model_slots_in_use 指标，lab 中不存在</td><td>替换为 Event loop lag、Backend RSS、Node CPU usage、Node disk available 四个 lab 实际指标</td><td>11 个面板全部有数据</td></tr>
+    <tr><td class="ctr">7</td><td>backend /metrics 缺指标</td><td>镜像内未安装 prometheus-client，曾在容器内临时 pip 安装，重建即丢失</td><td>Compose 增加 build: ./cloud-backend 并重建镜像，依赖固化进镜像</td><td>重建后 /metrics 200</td></tr>
+    <tr><td class="ctr">8</td><td>Docker Desktop 启用 K8s 报 Failed to start</td><td>直连 registry-1.docker.io 拉取 desktop-containerd-registry-mirror 超时，Docker 未配置镜像加速</td><td>daemon.json 增加 registry-mirrors=https://docker.m.daocloud.io，并从 DaoCloud 预拉取该镜像并打 tag</td><td>待重启 Docker Desktop 后重试</td></tr>
+    <tr><td class="ctr">9</td><td>kubectl get nodes 返回 502</td><td>Kubernetes 尚未启用导致无 kubeconfig，kubectl 默认请求 localhost:8080，该端口被本机其它 nginx 占用</td><td>启用 Docker Desktop Kubernetes，生成 docker-desktop context 后重新验证</td><td>待集群就绪</td></tr>
+  </tbody>
+</table>
+
+<h2 id="s5-2" class="h2">（二）典型问题的排查过程</h2>
+<h3 class="h3">1. H5 白屏：从服务端到浏览器的分层排查</h3>
+<p class="bp">白屏问题最初被怀疑为浏览器缓存，验证发现服务端 /mobile/ 返回 200、所有 JS 资源可访问、接口正常，随后用无头浏览器抓取页面运行过程，发现页面在未登录时不断触发路由跳转，主线程被占满。定位到路由守卫对父路由 Login 缺少免登录标记后，补上 meta.requireAuth:false 并把跳转目标改为 LoginPage，页面立即恢复渲染。修复后又暴露出登录请求 role 为空返回 400 的问题，改为空值不传字段后登录流程完整通过。这个案例的排查顺序是：接口返回码 → 资源可达性 → 浏览器运行时 → 前端路由守卫 → 请求参数校验，适合作为面试中"如何定位线上白屏"的叙述素材。</p>
+<h3 class="h3">2. Loki 无日志与看板 No data：配置接线与指标边界</h3>
+<p class="bp">Loki 查不到日志并不是服务故障，而是 Promtail 启动参数缺失导致配置文件未生效：容器日志中出现默认配置的扫描路径，而非 promtail.yml 中的 /var/log/gdjl/*.log。补齐 command: -config.file 后，Loki 的 job 标签立即出现 gdjl-backend。看板 No data 则是另一类问题：面板本身没有错，但它们依赖的 exporter 只在生产环境部署，lab 中不存在对应指标。两种情况的共同点是都需要回到"采集链路是否真正通电、指标是否真的存在"来确认，再用 Prometheus 的查询接口逐个面板验证，而不是凭页面显示下结论。</p>
+
+<h1 id="ch6" class="h1">六、后续计划：Kubernetes 迁移与 CI/CD</h1>
+
+<h2 id="s6-1" class="h2">（一）阶段 1：启用 Kubernetes 集群</h2>
+<p class="bp">阶段 1 的目标是让 Docker Desktop 内置 Kubernetes 正常启动，并确认 kubectl 可用。当前失败原因已定位为拉取初始化镜像 docker.io/docker/desktop-containerd-registry-mirror:v0.0.4 时直连 registry-1.docker.io 超时。已完成两项处理：在 C:\Users\CSM\.docker\daemon.json 中增加 registry-mirrors 指向 https://docker.m.daocloud.io（原文件已备份），并从 DaoCloud 预拉取该镜像、打上 docker.io 前缀标签。后续操作如下：</p>
+<ol class="ol">
+  <li class="li">在 Docker Desktop 打开 Settings → Docker Engine，确认 JSON 中含 registry-mirrors，点击 Apply &amp; restart；</li>
+  <li class="li">回到 Settings → Kubernetes，若仍显示 Failed to start，点击 Reset cluster 重新启用；</li>
+  <li class="li">等待 3–5 分钟，状态变为 Running 后，在新 PowerShell 中验证。</li>
+</ol>
+<pre class="code">kubectl config get-contexts   # 期望出现 docker-desktop
+kubectl get nodes             # 期望节点 docker-desktop 状态 Ready
+kubectl cluster-info</pre>
+
+<h2 id="s6-2" class="h2">（二）阶段 2：业务迁移到 Kubernetes</h2>
+<p class="bp">阶段 2 计划在 E:\rokid-lab\k8s\ 下编写 manifest，把 MySQL、backend 迁移到本地集群，并用 K8s 自带能力演练发布与自愈。具体包括：创建 namespace rokid-lab；MySQL 使用 StatefulSet 加 volumeClaimTemplates 提供持久卷，Service 名为 mysql；backend 采用 Deployment，使用专用镜像 Dockerfile.k8s（在 rokid-lab-backend:local 基础上把源码 COPY 进镜像，保证 K8s 内不依赖 bind mount），配置 /health/ready 与 /health/live 探针及 CPU/内存 requests 与 limits，Service 暴露 backend:8000；数据库从当前 lab 导出快照导入 K8s 内 MySQL。验收时通过删除 Pod 观察自动重建完成自愈演示，并用 Helm 安装 kube-prometheus-stack 将监控能力延伸到集群。</p>
+<pre class="code"># 阶段 2 计划命令（待 K8s 就绪后执行）
+docker build -f cloud-backend/Dockerfile.k8s -t rokid-lab-backend:1.0 cloud-backend
+kubectl apply -f k8s\00-namespace.yaml -f k8s\10-mysql.yaml -f k8s\20-backend.yaml
+kubectl -n rokid-lab get pods -w
+kubectl -n rokid-lab delete pod -l app=backend   # 自愈演练
+kubectl -n rokid-lab port-forward svc/backend 16181:8000</pre>
+
+<h2 id="s6-3" class="h2">（三）阶段 3：CI/CD 流水线</h2>
+<p class="bp">阶段 3 计划打通"代码提交 → 自动构建 → 镜像推送 → 滚动更新"的流水线。代码托管使用 GitHub 私有仓库；由于本机集群和本地镜像仓库无法被 GitHub 云端 runner 访问，采用 self-hosted runner；本地启动 registry:2 镜像仓库监听 5000 端口；GitHub Actions 在 push 时依次执行依赖安装、最小 smoke 测试、构建镜像并推送带 commit sha 标签的镜像，随后在集群内执行 kubectl set image 与 rollout status。验收标准是提交一次改动后 Actions 全绿，集群 Pod 镜像标签更新为新 commit，接口返回新内容。</p>
+<pre class="code">docker run -d -p 5000:5000 --name lab-registry docker.m.daocloud.io/library/registry:2
+# push 触发 workflow：build → push localhost:5000/rokid-lab-backend:&lt;sha&gt;
+kubectl -n rokid-lab set image deployment/backend backend=localhost:5000/rokid-lab-backend:&lt;sha&gt;
+kubectl -n rokid-lab rollout status deployment/backend</pre>
+
+<h2 id="s6-4" class="h2">（四）面试佐证材料清单</h2>
+<p class="bp">三个阶段完成后，建议按岗位能力分类保存截图与导出文件，便于面试时快速调取。清单见表 6-1，其中阶段 0 的 10 张截图已在第四章给出。</p>
+<table class="tbl">
+  <caption>表 6-1　面试佐证材料清单</caption>
+  <thead>
+    <tr><th style="width:16%">能力维度</th><th style="width:46%">佐证材料</th><th style="width:18%">状态</th><th style="width:20%">建议存放</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>监控告警</td><td>Targets UP、Rules 8 条、Alertmanager Firing 与恢复、Grafana 看板 3 张、Explore 指标与日志、Loki 导出</td><td class="ok">已取得（10 张图 + 1 份日志）</td><td>02_技能佐证-监控</td></tr>
+    <tr><td>Kubernetes</td><td>kubectl get nodes、kubectl get pods、port-forward 接口与指标、删 Pod 自愈前后、Helm 安装的集群监控面板</td><td class="wip">待阶段 1–2</td><td>03_云原生</td></tr>
+    <tr><td>CI/CD</td><td>GitHub Actions 成功页、镜像 tag 变化、rollout 前后版本对比</td><td class="wip">待阶段 3</td><td>04_CI-CD</td></tr>
+    <tr><td>业务与容器</td><td>web 后台与 H5 登录页、compose ps 11 个服务、构建日志（镜像固化）</td><td class="ok">已取得</td><td>01_项目实践</td></tr>
+  </tbody>
+</table>
+
+<h1 id="ch7" class="h1">七、附录</h1>
+
+<h2 id="s7-1" class="h2">（一）lab 实验账号</h2>
+<p class="bp">以下账号仅存在于 E:\rokid-lab 的实验数据库中，与生产环境无关。管理端入口为 http://localhost:8081/，H5 入口为 http://localhost:8081/mobile/。</p>
+<table class="tbl">
+  <caption>表 7-1　lab 实验环境账号（仅本地实验使用）</caption>
+  <thead>
+    <tr><th style="width:16%">账号</th><th style="width:18%">密码</th><th style="width:20%">角色</th><th style="width:46%">说明</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>labadmin</td><td>Labadmin@2026</td><td>超级管理员</td><td>专用管理账号，已关联"演示工程（lab）"，权限 27 项</td></tr>
+    <tr><td>h5demo</td><td>H5demo@2026</td><td>普通成员</td><td>H5 端演示与普通权限对比</td></tr>
+    <tr><td>web78751052</td><td>Test@12345</td><td>超级管理员</td><td>早期测试账号，已授权管理端</td></tr>
+    <tr><td>Grafana</td><td>admin / admin</td><td>管理员</td><td>http://localhost:3001</td></tr>
+  </tbody>
+</table>
+
+<h2 id="s7-2" class="h2">（二）常用命令速查</h2>
+<pre class="code"># 进入实验目录并查看服务
+cd E:\rokid-lab
+docker compose ps --format "table {{.Service}}\t{{.Status}}\t{{.Ports}}"
+
+# 常用访问地址
+# web 后台      http://localhost:8081/
+# H5 移动端     http://localhost:8081/mobile/
+# Prometheus    http://localhost:9090/targets  /rules
+# Alertmanager  http://localhost:9093
+# Grafana       http://localhost:3001/d/gdjl-overview/gdjl-overview
+# Loki          http://localhost:3100（无根页面，通过 Grafana Explore 查询）
+
+# 重建 backend 镜像并重启
+docker compose build backend
+docker compose up -d backend
+curl.exe -s -o NUL -w "%{http_code}\n" http://localhost:6181/metrics
+
+# 告警演练
+docker compose stop backend
+docker compose exec alert-sink cat /app/var/logs/alerts.log
+docker compose start backend</pre>
+
+<h2 id="s7-3" class="h2">（三）报告素材文件清单</h2>
+<p class="bp">报告所用截图与日志导出均保存在 E:\rokid-lab\report\assets\ 目录，源文件与报告 HTML 位于 E:\rokid-lab\report\，改动前的配置备份位于 E:\rokid-lab\.backups\。</p>
+<table class="tbl">
+  <caption>表 7-2　报告截图与素材文件清单</caption>
+  <thead>
+    <tr><th style="width:36%">文件</th><th style="width:14%">类型</th><th style="width:50%">对应内容</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>00-architecture.png</td><td>架构图</td><td>图 2-1 实验环境总体架构</td></tr>
+    <tr><td>01-prometheus-targets.png</td><td>页面截图</td><td>图 4-1 Prometheus Targets（2/2 UP）</td></tr>
+    <tr><td>02-prometheus-rules.png</td><td>页面截图</td><td>图 4-2 Prometheus Rules（8 条 OK）</td></tr>
+    <tr><td>03-alertmanager-firing.png</td><td>页面截图</td><td>图 4-3 GdjlBackendDown Firing</td></tr>
+    <tr><td>04-alertmanager-recovered.png</td><td>页面截图</td><td>图 4-4 告警恢复后无活动告警</td></tr>
+    <tr><td>05-metrics-200.png</td><td>终端截图</td><td>图 3-1 后端 /metrics 返回 HTTP 200</td></tr>
+    <tr><td>06/07/08-grafana-dashboard-*.png</td><td>页面截图</td><td>图 4-5 至 4-7 GDJL Overview 看板三段</td></tr>
+    <tr><td>09-grafana-explore-prometheus.png</td><td>页面截图</td><td>图 4-8 Explore 查询 Prometheus 指标</td></tr>
+    <tr><td>10-grafana-explore-loki.png</td><td>页面截图</td><td>图 4-9 Explore 查询 Loki 日志</td></tr>
+    <tr><td>loki-logs-export.txt</td><td>日志导出</td><td>Explore 导出日志，1005 行，覆盖 25.20%（15m7s）/ 1h</td></tr>
+  </tbody>
+</table>
+<p class="bp">以上为阶段 0 的完整实验报告。阶段 1 至阶段 3 完成后，可在此报告基础上续写 Kubernetes 迁移与 CI/CD 章节，并补充对应截图。</p>
+
+</section>
+</body>
+</html>

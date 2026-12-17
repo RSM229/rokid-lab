@@ -1,0 +1,1005 @@
+Common labels: {"filename":"/var/log/gdjl/app.log","job":"gdjl-backend","service_name":"gdjl-backend"}
+Line limit: "1000 reached, received logs cover 25.20% (15min 7sec) of your selected time range (1h)"
+Total bytes processed: "249  kB"
+
+
+2026-12-17 12:35:38.398	2026-12-04 01:57:02 INFO [app.services.daily_diary_service] [文书队列] 入队完成 2026-12-03:日记0人/日志0项目、2026-12-02:日记0人/日志0项目
+2026-12-17 12:35:38.398	2026-12-03 18:06:45 WARNING [app.services.quality_guard] [质量守护] 判超时任务 1 条：['f42f928e897b426fa5571c0f329cb758']
+2026-12-17 12:35:38.398	2026-12-03 18:00:45 INFO [app.services.quality_guard] [质量守护] 待补汇总 2026-12-03：扫描 0 条 / 有缺项 0 条 / 占位词 0 次
+2026-12-17 12:35:38.398	2026-12-03 16:16:22 INFO [app.services.rag_index] [RAG] 增量刷新（clean）：更新 0 个来源 / 回收 0 个孤儿 / 新增 0 块
+2026-12-17 12:35:38.398	2026-12-03 16:15:45 INFO [app.services.daily_diary_service] [文书队列] 入队完成 2026-12-02:日记0人/日志0项目、2026-12-01:日记0人/日志0项目
+2026-12-17 12:35:38.398	2026-12-03 16:14:45 INFO [app.services.quality_guard] [质量守护] 启动：每 60s 清扫超时任务；每日 18:00 待补汇总；每周 0 09:00 冒烟 13 项
+2026-12-17 12:35:38.398	2026-12-03 16:14:45 INFO [app.services.daily_diary_service] [文书队列] 守护启动：每日 00:10（东八区）入队前 1 天的个人日记与项目日志，随后逐个生成（DIARY_DOC_AUTO=True）
+2026-12-17 12:35:38.398	2026-12-03 16:14:45 INFO [app.services.period_report_service] [周期文书] 守护启动：每日 08:00（东八区，各项目可在设置中改时间点）自动生成前 1 天的监理日志，目标日为周日时补该周周报、为月末时补该月月报（DAILY_DOC_AUTO=True）
+2026-12-17 12:35:38.398	2026-12-03 16:14:45 INFO [app.main] [RAG] 预热结果：{'embedding': False, 'tokenizer': True, 'chunks': 360}
+2026-12-17 12:35:38.398	2026-12-03 16:14:45 INFO [app.services.rag_index] RAG 索引已载入：360 块（version=(360, 360)）
+2026-12-17 12:35:38.398	2026-12-03 16:14:44 WARNING [app.services.embedding] 嵌入模型不可用，检索将回退关键词模式：嵌入模型文件缺失：/app/models/bge-small-zh-v1.5
+2026-12-17 12:35:38.398	2026-12-03 16:14:44 INFO [app.db] agent 记忆 project_id 历史数据回填完成
+2026-12-17 12:35:38.398	2026-12-03 16:14:43 WARNING [app.services.kb_seed] 暂无用户，跳过内置知识库种子（用户初始化后将自动创建）
+2026-12-17 12:35:38.398	2026-12-03 16:14:43 INFO [app.services.model_config_service] 环境变量模式，无需初始化模型配置
+2026-12-17 12:35:38.398	2026-12-03 16:14:42 INFO [app.main] CORS 允许来源: ['*']
+2026-12-17 12:35:38.398	2026-12-02 11:42:53 INFO [app.main] CORS 允许来源: ['*']
+2026-12-17 12:35:38.398	2026-12-02 11:42:52 INFO [app.main] CORS 允许来源: ['*']
+2026-12-17 12:35:38.398	2026-12-02 11:42:51 INFO [app.main] CORS 允许来源: ['*']
+2026-12-17 12:35:38.398	2026-12-02 10:39:52 INFO [app.main] CORS 允许来源: ['*']
+2026-12-17 12:35:38.398	2026-12-02 10:39:51 INFO [app.main] CORS 允许来源: ['*']
+2026-12-17 12:35:38.398	2026-12-02 10:39:50 INFO [app.main] CORS 允许来源: ['*']
+2026-12-17 12:35:38.398	2026-12-02 09:59:42 INFO [httpx] HTTP Request: POST http://testserver/api/agent/chat "HTTP/1.1 403 Forbidden"
+2026-12-17 12:35:38.398	2026-12-02 09:59:42 INFO [httpx] HTTP Request: POST http://testserver/api/agent/requests/tc-req-067/progress "HTTP/1.1 422 Unprocessable Entity"
+2026-12-17 12:35:38.398	2026-12-02 09:59:42 INFO [httpx] HTTP Request: POST http://testserver/api/agent/requests/tc-req-067/progress "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.398	2026-12-02 09:59:42 INFO [httpx] HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.398	2026-12-02 09:59:41 INFO [httpx] HTTP Request: GET http://testserver/api/auth/me "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.397	2026-12-02 09:59:41 INFO [httpx] HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.397	2026-12-02 09:59:41 INFO [httpx] HTTP Request: POST http://testserver/api/auth/projects/1/invite-codes "HTTP/1.1 403 Forbidden"
+2026-12-17 12:35:38.397	2026-12-02 09:59:41 INFO [httpx] HTTP Request: POST http://testserver/api/auth/invite-codes/TCEXH000/join "HTTP/1.1 400 Bad Request"
+2026-12-17 12:35:38.397	2026-12-02 09:59:41 INFO [httpx] HTTP Request: GET http://testserver/api/auth/invite-codes/validate?code=TCUSE000 "HTTP/1.1 400 Bad Request"
+2026-12-17 12:35:38.397	2026-12-02 09:59:41 INFO [httpx] HTTP Request: POST http://testserver/api/auth/invite-codes/TCUSE000/join "HTTP/1.1 400 Bad Request"
+2026-12-17 12:35:38.397	2026-12-02 09:59:41 INFO [httpx] HTTP Request: GET http://testserver/api/auth/invite-codes/validate?code=TCEXP000 "HTTP/1.1 400 Bad Request"
+2026-12-17 12:35:38.397	2026-12-02 09:59:41 INFO [httpx] HTTP Request: POST http://testserver/api/auth/invite-codes/TCEXP000/join "HTTP/1.1 400 Bad Request"
+2026-12-17 12:35:38.397	2026-12-02 09:59:41 INFO [httpx] HTTP Request: POST http://testserver/api/auth/invite-codes/UKRDD7DF/join "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.397	2026-12-02 09:59:41 INFO [httpx] HTTP Request: GET http://testserver/api/auth/invite-codes/validate?code=UKRDD7DF "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.397	2026-12-02 09:59:41 INFO [httpx] HTTP Request: POST http://testserver/api/auth/projects/1/invite-codes "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.397	2026-12-02 09:59:41 INFO [httpx] HTTP Request: GET http://testserver/api/project/1/members "HTTP/1.1 403 Forbidden"
+2026-12-17 12:35:38.397	2026-12-02 09:59:41 INFO [httpx] HTTP Request: GET http://testserver/api/project/1/members "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.397	2026-12-02 09:59:41 INFO [httpx] HTTP Request: GET http://testserver/api/work-record/2 "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.397	2026-12-02 09:59:41 INFO [httpx] HTTP Request: GET http://testserver/api/work-record/1 "HTTP/1.1 404 Not Found"
+2026-12-17 12:35:38.397	2026-12-02 09:59:41 INFO [httpx] HTTP Request: GET http://testserver/api/work-record/1 "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.397	2026-12-02 09:59:41 INFO [httpx] HTTP Request: GET http://testserver/api/work-record/list?scope=project&creator_id=1 "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.397	2026-12-02 09:59:41 INFO [httpx] HTTP Request: GET http://testserver/api/work-record/list?scope=project "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.397	2026-12-02 09:59:40 INFO [httpx] HTTP Request: GET http://testserver/api/work-record/list?scope=project "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.397	2026-12-02 09:59:40 INFO [httpx] HTTP Request: GET http://testserver/api/work-record/list?creator_id=1 "HTTP/1.1 403 Forbidden"
+2026-12-17 12:35:38.397	2026-12-02 09:59:40 INFO [httpx] HTTP Request: GET http://testserver/api/work-record/list "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.397	2026-12-02 09:59:40 INFO [app.services.quality_guard] [质量守护] 启动：每 60s 清扫超时任务；每日 18:00 待补汇总；每周 0 09:00 冒烟 13 项
+2026-12-17 12:35:38.397	2026-12-02 09:59:40 INFO [app.services.daily_diary_service] [文书队列] 守护启动：每日 00:10（东八区）入队前 1 天的个人日记与项目日志，随后逐个生成（DIARY_DOC_AUTO=True）
+2026-12-17 12:35:38.397	2026-12-02 09:59:40 INFO [app.services.period_report_service] [周期文书] 守护启动：每日 08:00（东八区，各项目可在设置中改时间点）自动生成前 1 天的监理日志，目标日为周日时补该周周报、为月末时补该月月报（DAILY_DOC_AUTO=True）
+2026-12-17 12:35:38.397	2026-12-02 09:59:40 INFO [app.main] [RAG] 预热结果：{'embedding': False, 'tokenizer': True, 'chunks': 0}
+2026-12-17 12:35:38.397	2026-12-02 09:59:40 INFO [app.services.rag_index] RAG 索引已载入：0 块（version=(0, 0)）
+2026-12-17 12:35:38.397	2026-12-02 09:59:40 INFO [app.db] agent 记忆 project_id 历史数据回填完成
+2026-12-17 12:35:38.397	2026-12-02 09:59:40 INFO [app.services.kb_seed] 已创建内置知识库：规范知识库
+2026-12-17 12:35:38.397	2026-12-02 09:59:40 INFO [app.services.model_config_service] 环境变量模式，无需初始化模型配置
+2026-12-17 12:35:38.397	2026-12-02 09:59:39 INFO [app.services.role_seed] 角色权限已播种：角色 9 个、权限映射 91 条
+2026-12-17 12:35:38.397	2026-12-02 09:59:39 WARNING [app.services.kb_seed] 暂无用户，跳过内置知识库种子（用户初始化后将自动创建）
+2026-12-17 12:35:38.397	2026-12-02 09:59:39 INFO [app.services.model_config_service] 环境变量模式，无需初始化模型配置
+2026-12-17 12:35:38.397	2026-12-02 09:59:36 WARNING [asyncio] Executing <Task finished name='Task-2528' coro=<UrlLinkTests.test_wx_error_returns_empty() done, defined at D:\rokid\rokid\cloud-backend\tests\test_wechat_url_link.py:32> result=None created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.511 seconds
+2026-12-17 12:35:38.397	2026-12-02 09:59:36 WARNING [app.services.wechat_url_link] [url_link] 微信拒绝（errcode=85096）：miniprogram not released
+2026-12-17 12:35:38.397	2026-12-02 09:59:36 WARNING [asyncio] Executing <Task finished name='Task-2523' coro=<UrlLinkTests.test_success_returns_link() done, defined at D:\rokid\rokid\cloud-backend\tests\test_wechat_url_link.py:23> result=None created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.512 seconds
+2026-12-17 12:35:38.397	2026-12-02 09:59:35 WARNING [asyncio] Executing <Task finished name='Task-2513' coro=<UrlLinkTests.test_network_error_returns_empty() done, defined at D:\rokid\rokid\cloud-backend\tests\test_wechat_url_link.py:48> result=None created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.529 seconds
+2026-12-17 12:35:38.396	2026-12-02 09:59:35 WARNING [app.services.wechat_url_link] [url_link] 请求失败（返回空，走兜底）：no route
+2026-12-17 12:35:38.396	2026-12-02 09:59:35 INFO [httpx] HTTP Request: POST https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.396	2026-12-02 09:59:29 WARNING [asyncio] Executing <Task pending name='Task-2487' coro=<VoiceCommandContractTests.test_returns_resolved_module_and_workflow() running at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\unittest\mock.py:1443> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.494 seconds
+2026-12-17 12:35:38.396	2026-12-02 09:59:29 INFO [httpx] HTTP Request: POST https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.396	2026-12-02 09:59:19 WARNING [asyncio] Executing <Task pending name='Task-2482' coro=<VoiceCommandContractTests.test_keyword_routing_corrects_invalid_model_target() running at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\unittest\mock.py:1443> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.508 seconds
+2026-12-17 12:35:38.396	2026-12-02 09:59:18 INFO [app.services.szjt_todo_hook] 穗建通待办已创建 task_id=101 assignee=7 todo_id=None
+2026-12-17 12:35:38.396	2026-12-02 09:59:18 INFO [app.services.szjt_todo_hook] 用户 7 未绑定穗建通（szjt_user_code/platform_user_id 均空），跳过待办推送
+2026-12-17 12:35:38.396	2026-12-02 09:59:18 INFO [app.services.szjt_todo_hook] 穗建通待办已关闭 task_id=101 result=2
+2026-12-17 12:35:38.396	2026-12-02 09:59:18 INFO [app.services.szjt_todo_hook] 穗建通待办已创建 task_id=101 assignee=8 todo_id=None
+2026-12-17 12:35:38.396	2026-12-02 09:59:18 WARNING [app.services.wechat_url_link] [url_link] 微信拒绝（errcode=85079）：miniprogram has no online release rid: 6b0f7b74-66edf55a-6d66a48b
+2026-12-17 12:35:38.396	2026-12-02 09:59:18 INFO [httpx] HTTP Request: POST https://api.weixin.qq.com/wxa/generate_urllink?access_token=110_Xzg56fUURgxW4uA9CvVOBreoSnQeRgnyQHNDLRQ9VpoOgJMbLZeNkPd5SsDMsoR51a7JBCAWEi3zAKIanhpSjOjWvLpqFTbzlJXHIR5xqmHGVXnftC6xAPF8grIYSNcADAGAV "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.396	2026-12-02 09:59:18 WARNING [asyncio] Executing <Task pending name='Task-2451' coro=<_push_create() running at D:\rokid\rokid\cloud-backend\app\services\szjt_todo_hook.py:242> cb=[set.discard(), gather.<locals>._done_callback() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\tasks.py:820] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\tasks.py:410> took 0.529 seconds
+2026-12-17 12:35:38.396	2026-12-02 09:59:17 INFO [app.services.szjt_todo_hook] 用户 7 未绑定穗建通（szjt_user_code/platform_user_id 均空），跳过待办推送
+2026-12-17 12:35:38.396	2026-12-02 09:59:17 INFO [app.services.szjt_todo_hook] 穗建通待办已创建 task_id=101 assignee=8 todo_id=None
+2026-12-17 12:35:38.396	2026-12-02 09:59:17 WARNING [app.services.wechat_url_link] [url_link] 微信拒绝（errcode=85079）：miniprogram has no online release rid: 6b0f7b73-4c15f892-68f3ac8e
+2026-12-17 12:35:38.396	2026-12-02 09:59:17 INFO [httpx] HTTP Request: POST https://api.weixin.qq.com/wxa/generate_urllink?access_token=110_Xzg56fUURgxW4uA9CvVOBreoSnQeRgnyQHNDLRQ9VpoOgJMbLZeNkPd5SsDMsoR51a7JBCAWEi3zAKIanhpSjOjWvLpqFTbzlJXHIR5xqmHGVXnftC6xAPF8grIYSNcADAGAV "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.396	2026-12-02 09:59:17 WARNING [asyncio] Executing <Task pending name='Task-2444' coro=<_push_create() running at D:\rokid\rokid\cloud-backend\app\services\szjt_todo_hook.py:242> cb=[set.discard(), gather.<locals>._done_callback() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\tasks.py:820] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\tasks.py:410> took 0.511 seconds
+2026-12-17 12:35:38.396	2026-12-02 09:59:16 INFO [app.services.szjt_todo_hook] 穗建通待办已取消 task_id=101
+2026-12-17 12:35:38.396	2026-12-02 09:59:16 WARNING [app.services.szjt_todo_hook] 穗建通待办创建失败（不影响业务，幂等可重推）task_id=101: 平台 429 限流
+2026-12-17 12:35:38.396	2026-12-02 09:59:16 WARNING [app.services.wechat_url_link] [url_link] 微信拒绝（errcode=85079）：miniprogram has no online release rid: 6b0f7b72-1118f9be-089839d5
+2026-12-17 12:35:38.396	2026-12-02 09:59:16 INFO [httpx] HTTP Request: POST https://api.weixin.qq.com/wxa/generate_urllink?access_token=110_Xzg56fUURgxW4uA9CvVOBreoSnQeRgnyQHNDLRQ9VpoOgJMbLZeNkPd5SsDMsoR51a7JBCAWEi3zAKIanhpSjOjWvLpqFTbzlJXHIR5xqmHGVXnftC6xAPF8grIYSNcADAGAV "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.396	2026-12-02 09:59:16 WARNING [asyncio] Executing <Task pending name='Task-2437' coro=<_push_create() running at D:\rokid\rokid\cloud-backend\app\services\szjt_todo_hook.py:242> cb=[set.discard(), gather.<locals>._done_callback() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\tasks.py:820] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\tasks.py:410> took 0.482 seconds
+2026-12-17 12:35:38.396	2026-12-02 09:59:15 INFO [app.services.szjt_todo_hook] 穗建通待办已创建 task_id=101 assignee=7 todo_id=None
+2026-12-17 12:35:38.396	2026-12-02 09:59:15 WARNING [app.services.wechat_url_link] [url_link] 微信拒绝（errcode=85079）：miniprogram has no online release rid: 6b0f7b71-5a5ee161-3415fbff
+2026-12-17 12:35:38.396	2026-12-02 09:59:15 INFO [httpx] HTTP Request: POST https://api.weixin.qq.com/wxa/generate_urllink?access_token=110_Xzg56fUURgxW4uA9CvVOBreoSnQeRgnyQHNDLRQ9VpoOgJMbLZeNkPd5SsDMsoR51a7JBCAWEi3zAKIanhpSjOjWvLpqFTbzlJXHIR5xqmHGVXnftC6xAPF8grIYSNcADAGAV "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.396	2026-12-02 09:59:15 WARNING [asyncio] Executing <Task pending name='Task-2431' coro=<_push_create() running at D:\rokid\rokid\cloud-backend\app\services\szjt_todo_hook.py:242> cb=[set.discard(), gather.<locals>._done_callback() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\tasks.py:820] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\tasks.py:410> took 0.397 seconds
+2026-12-17 12:35:38.396	2026-12-02 09:59:15 INFO [app.services.szjt_todo_hook] 穗建通待办已创建 task_id=101 assignee=7 todo_id=None
+2026-12-17 12:35:38.396	2026-12-02 09:59:15 WARNING [app.services.wechat_url_link] [url_link] 微信拒绝（errcode=85079）：miniprogram has no online release rid: 6b0f7b70-1a2a4b06-2ef4bb58
+2026-12-17 12:35:38.396	2026-12-02 09:59:15 INFO [httpx] HTTP Request: POST https://api.weixin.qq.com/wxa/generate_urllink?access_token=110_Xzg56fUURgxW4uA9CvVOBreoSnQeRgnyQHNDLRQ9VpoOgJMbLZeNkPd5SsDMsoR51a7JBCAWEi3zAKIanhpSjOjWvLpqFTbzlJXHIR5xqmHGVXnftC6xAPF8grIYSNcADAGAV "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.396	2026-12-02 09:59:14 WARNING [asyncio] Executing <Task pending name='Task-2430' coro=<_push_create() running at D:\rokid\rokid\cloud-backend\app\services\szjt_todo_hook.py:242> cb=[set.discard(), gather.<locals>._done_callback() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\tasks.py:820] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\tasks.py:410> took 0.500 seconds
+2026-12-17 12:35:38.396	2026-12-02 09:59:14 INFO [app.services.szjt_todo_hook] 穗建通待办已创建 task_id=101 assignee=7 todo_id=None
+2026-12-17 12:35:38.396	2026-12-02 09:59:14 WARNING [app.services.wechat_url_link] [url_link] 微信拒绝（errcode=85079）：miniprogram has no online release rid: 6b0f7b6f-6b752760-06a8bb2a
+2026-12-17 12:35:38.396	2026-12-02 09:59:14 INFO [httpx] HTTP Request: POST https://api.weixin.qq.com/wxa/generate_urllink?access_token=110_Xzg56fUURgxW4uA9CvVOBreoSnQeRgnyQHNDLRQ9VpoOgJMbLZeNkPd5SsDMsoR51a7JBCAWEi3zAKIanhpSjOjWvLpqFTbzlJXHIR5xqmHGVXnftC6xAPF8grIYSNcADAGAV "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.396	2026-12-02 09:59:13 WARNING [asyncio] Executing <Task pending name='Task-2429' coro=<_push_create() running at D:\rokid\rokid\cloud-backend\app\services\szjt_todo_hook.py:242> cb=[set.discard(), gather.<locals>._done_callback() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\tasks.py:820] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\tasks.py:410> took 0.423 seconds
+2026-12-17 12:35:38.395	2026-12-02 09:59:13 INFO [app.services.szjt_todo_hook] 穗建通待办已创建 task_id=101 assignee=7 todo_id=None
+2026-12-17 12:35:38.395	2026-12-02 09:59:13 WARNING [app.services.wechat_url_link] [url_link] 微信拒绝（errcode=85079）：miniprogram has no online release rid: 6b0f7b6f-0f83b130-00fe5788
+2026-12-17 12:35:38.395	2026-12-02 09:59:13 INFO [httpx] HTTP Request: POST https://api.weixin.qq.com/wxa/generate_urllink?access_token=110_Xzg56fUURgxW4uA9CvVOBreoSnQeRgnyQHNDLRQ9VpoOgJMbLZeNkPd5SsDMsoR51a7JBCAWEi3zAKIanhpSjOjWvLpqFTbzlJXHIR5xqmHGVXnftC6xAPF8grIYSNcADAGAV "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.395	2026-12-02 09:59:13 WARNING [asyncio] Executing <Task pending name='Task-2428' coro=<_push_create() running at D:\rokid\rokid\cloud-backend\app\services\szjt_todo_hook.py:242> cb=[set.discard(), gather.<locals>._done_callback() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\tasks.py:820] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\tasks.py:410> took 0.277 seconds
+2026-12-17 12:35:38.395	2026-12-02 09:59:12 INFO [app.services.szjt_todo_hook] 穗建通待办已创建 task_id=77 assignee=7 todo_id=None
+2026-12-17 12:35:38.395	2026-12-02 09:59:12 INFO [app.services.szjt_todo_hook] 穗建通待办已创建 task_id=55 assignee=7 todo_id=None
+2026-12-17 12:35:38.395	2026-12-02 09:59:12 INFO [app.services.szjt_todo_hook] 穗建通待办已创建 task_id=101 assignee=7 todo_id=None
+2026-12-17 12:35:38.395	2026-12-02 09:59:12 WARNING [app.services.wechat_url_link] [url_link] 微信拒绝（errcode=85079）：miniprogram has no online release rid: 6b0f7b6e-1152c12b-2aeefdd3
+2026-12-17 12:35:38.395	2026-12-02 09:59:12 INFO [httpx] HTTP Request: POST https://api.weixin.qq.com/wxa/generate_urllink?access_token=110_Xzg56fUURgxW4uA9CvVOBreoSnQeRgnyQHNDLRQ9VpoOgJMbLZeNkPd5SsDMsoR51a7JBCAWEi3zAKIanhpSjOjWvLpqFTbzlJXHIR5xqmHGVXnftC6xAPF8grIYSNcADAGAV "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.395	2026-12-02 09:59:12 WARNING [asyncio] Executing <Task pending name='Task-2410' coro=<_push_create() running at D:\rokid\rokid\cloud-backend\app\services\szjt_todo_hook.py:242> cb=[set.discard(), gather.<locals>._done_callback() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\tasks.py:820] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\tasks.py:410> took 0.261 seconds
+2026-12-17 12:35:38.395	2026-12-02 09:59:12 INFO [app.services.szjt_todo_hook] 穗建通待办已创建 task_id=101 assignee=7 todo_id=9
+2026-12-17 12:35:38.395	2026-12-02 09:59:12 WARNING [app.services.wechat_url_link] [url_link] 微信拒绝（errcode=85079）：miniprogram has no online release rid: 6b0f7b6d-24d1b65c-322ad0c9
+2026-12-17 12:35:38.395	2026-12-02 09:59:12 INFO [httpx] HTTP Request: POST https://api.weixin.qq.com/wxa/generate_urllink?access_token=110_Xzg56fUURgxW4uA9CvVOBreoSnQeRgnyQHNDLRQ9VpoOgJMbLZeNkPd5SsDMsoR51a7JBCAWEi3zAKIanhpSjOjWvLpqFTbzlJXHIR5xqmHGVXnftC6xAPF8grIYSNcADAGAV "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.395	2026-12-02 09:59:11 WARNING [asyncio] Executing <Task pending name='Task-2404' coro=<_push_create() running at D:\rokid\rokid\cloud-backend\app\services\szjt_todo_hook.py:242> cb=[set.discard(), gather.<locals>._done_callback() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\tasks.py:820] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\tasks.py:410> took 0.269 seconds
+2026-12-17 12:35:38.395	2026-12-02 09:59:11 INFO [httpx] HTTP Request: GET https://api.weixin.qq.com/cgi-bin/token?grant_type=client_credential&appid=wx8a825eb12de461fb&secret=c215f5625154a4704eb750cb440ee85f "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.395	2026-12-02 09:59:10 WARNING [asyncio] Executing <Task pending name='Task-2404' coro=<_push_create() running at D:\rokid\rokid\cloud-backend\app\services\szjt_todo_hook.py:242> cb=[set.discard(), gather.<locals>._done_callback() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\tasks.py:820] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\tasks.py:410> took 0.232 seconds
+2026-12-17 12:35:38.395	2026-12-02 09:59:10 INFO [app.services.szjt_todo_hook] 穗建通待办已关闭 task_id=101 result=1
+2026-12-17 12:35:38.395	2026-12-02 09:59:10 WARNING [app.services.szjt_todo_hook] 穗建通待办完成失败（不影响业务）task_id=1: 穗建通凭证未配置：SZJT_APP_KEY, SZJT_APP_SECRET（联系穗建通管理员注册应用下发后填 env）
+2026-12-17 12:35:38.395	2026-12-02 09:59:10 WARNING [asyncio] Executing <Task pending name='Task-2390' coro=<TaskSzjtHookPointTests.test_respond_reject_fires_rejected() running at D:\rokid\rokid\cloud-backend\tests\test_szjt_task_integration.py:135> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.247 seconds
+2026-12-17 12:35:38.395	2026-12-02 09:59:10 WARNING [asyncio] Executing <Task pending name='Task-2390' coro=<TaskSzjtHookPointTests.test_respond_reject_fires_rejected() running at D:\rokid\rokid\cloud-backend\tests\test_szjt_task_integration.py:135> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.222 seconds
+2026-12-17 12:35:38.394	2026-12-02 09:59:07 INFO [app.services.notification] [notification realtime] -> user#3: task_reassigned
+2026-12-17 12:35:38.394	2026-12-02 09:59:07 INFO [app.services.notification] [notification] -> user#3: 任务转派：X2 旁站
+2026-12-17 12:35:38.394	2026-12-02 09:59:07 WARNING [asyncio] Executing <Task pending name='Task-2381' coro=<_push_create() running at D:\rokid\rokid\cloud-backend\app\services\szjt_todo_hook.py:242> cb=[set.discard()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\tasks.py:410> took 0.574 seconds
+2026-12-17 12:35:38.394	2026-12-02 09:59:07 WARNING [app.services.szjt_todo_hook] 穗建通待办取消失败（不影响业务）task_id=1: 穗建通凭证未配置：SZJT_APP_KEY, SZJT_APP_SECRET（联系穗建通管理员注册应用下发后填 env）
+2026-12-17 12:35:38.394	2026-12-02 09:59:06 WARNING [asyncio] Executing <Task pending name='Task-2377' coro=<TaskSzjtHookPointTests.test_reassign_fires_reassigned() running at D:\rokid\rokid\cloud-backend\tests\test_szjt_task_integration.py:184> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.433 seconds
+2026-12-17 12:35:38.394	2026-12-02 09:59:06 WARNING [asyncio] Executing <Task pending name='Task-2377' coro=<TaskSzjtHookPointTests.test_reassign_fires_reassigned() running at D:\rokid\rokid\cloud-backend\tests\test_szjt_task_integration.py:181> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.457 seconds
+2026-12-17 12:35:38.394	2026-12-02 09:59:05 WARNING [asyncio] Executing <Task pending name='Task-2377' coro=<TaskSzjtHookPointTests.test_reassign_fires_reassigned() running at D:\rokid\rokid\cloud-backend\tests\test_szjt_task_integration.py:181> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.441 seconds
+2026-12-17 12:35:38.394	2026-12-02 09:59:02 WARNING [asyncio] Executing <Task pending name='Task-2369' coro=<_push_create() running at D:\rokid\rokid\cloud-backend\app\services\szjt_todo_hook.py:242> cb=[set.discard()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\tasks.py:410> took 0.519 seconds
+2026-12-17 12:35:38.394	2026-12-02 09:59:01 INFO [app.services.notification] [notification realtime] -> user#2: task_assigned
+2026-12-17 12:35:38.394	2026-12-02 09:59:01 INFO [app.services.notification] [notification] -> user#2: 新派单：X2 旁站
+2026-12-17 12:35:38.394	2026-12-02 09:59:01 WARNING [asyncio] Executing <Task pending name='Task-2366' coro=<TaskSzjtHookPointTests.test_push_failure_does_not_break_dispatch() running at D:\rokid\rokid\cloud-backend\tests\test_szjt_task_integration.py:113> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.449 seconds
+2026-12-17 12:35:38.394	2026-12-02 09:59:01 WARNING [asyncio] Executing <Task pending name='Task-2366' coro=<TaskSzjtHookPointTests.test_push_failure_does_not_break_dispatch() running at D:\rokid\rokid\cloud-backend\tests\test_szjt_task_integration.py:112> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.428 seconds
+2026-12-17 12:35:38.394	2026-12-02 09:58:57 WARNING [app.services.szjt_todo_hook] 穗建通待办完成失败（不影响业务）task_id=1: 穗建通凭证未配置：SZJT_APP_KEY, SZJT_APP_SECRET（联系穗建通管理员注册应用下发后填 env）
+2026-12-17 12:35:38.394	2026-12-02 09:58:57 WARNING [asyncio] Executing <Task pending name='Task-2358' coro=<TaskSzjtHookPointTests.test_finish_task_fires_completed() running at D:\rokid\rokid\cloud-backend\tests\test_szjt_task_integration.py:163> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.385 seconds
+2026-12-17 12:35:38.394	2026-12-02 09:58:56 WARNING [asyncio] Executing <Task pending name='Task-2358' coro=<TaskSzjtHookPointTests.test_finish_task_fires_completed() running at D:\rokid\rokid\cloud-backend\tests\test_szjt_task_integration.py:163> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.383 seconds
+2026-12-17 12:35:38.394	2026-12-02 09:58:52 WARNING [asyncio] Executing <Task pending name='Task-2350' coro=<_push_create() running at D:\rokid\rokid\cloud-backend\app\services\szjt_todo_hook.py:242> cb=[set.discard()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\tasks.py:410> took 0.522 seconds
+2026-12-17 12:35:38.394	2026-12-02 09:58:52 INFO [app.services.notification] [notification realtime] -> user#2: task_assigned
+2026-12-17 12:35:38.394	2026-12-02 09:58:52 INFO [app.services.notification] [notification] -> user#2: 新派单：X2 旁站
+2026-12-17 12:35:38.394	2026-12-02 09:58:52 WARNING [asyncio] Executing <Task pending name='Task-2347' coro=<TaskSzjtHookPointTests.test_create_task_fires_assigned() running at D:\rokid\rokid\cloud-backend\tests\test_szjt_task_integration.py:87> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.453 seconds
+2026-12-17 12:35:38.394	2026-12-02 09:58:51 WARNING [asyncio] Executing <Task pending name='Task-2347' coro=<TaskSzjtHookPointTests.test_create_task_fires_assigned() running at D:\rokid\rokid\cloud-backend\tests\test_szjt_task_integration.py:86> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.387 seconds
+2026-12-17 12:35:38.394	2026-12-02 09:58:47 WARNING [app.services.szjt_todo_hook] 穗建通待办取消失败（不影响业务）task_id=1: 穗建通凭证未配置：SZJT_APP_KEY, SZJT_APP_SECRET（联系穗建通管理员注册应用下发后填 env）
+2026-12-17 12:35:38.394	2026-12-02 09:58:47 INFO [app.services.notification] [notification realtime] -> user#2: task_cancelled
+2026-12-17 12:35:38.394	2026-12-02 09:58:47 INFO [app.services.notification] [notification] -> user#2: 派单已取消：X2 旁站
+2026-12-17 12:35:38.394	2026-12-02 09:58:47 WARNING [asyncio] Executing <Task pending name='Task-2337' coro=<TaskSzjtHookPointTests.test_cancel_fires_cancelled() running at D:\rokid\rokid\cloud-backend\tests\test_szjt_task_integration.py:152> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.397 seconds
+2026-12-17 12:35:38.394	2026-12-02 09:58:47 WARNING [asyncio] Executing <Task pending name='Task-2337' coro=<TaskSzjtHookPointTests.test_cancel_fires_cancelled() running at D:\rokid\rokid\cloud-backend\tests\test_szjt_task_integration.py:152> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.398 seconds
+2026-12-17 12:35:38.393	2026-12-02 09:58:43 INFO [httpx] HTTP Request: POST http://test/api/szjt/sso/exchange "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.393	2026-12-02 09:58:43 WARNING [asyncio] Executing <Task pending name='Task-2325' coro=<SzjtSsoRouterTests.test_ticket_exchange_matches_existing_phone() running at D:\rokid\rokid\cloud-backend\tests\test_szjt_sso_router.py:110> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.431 seconds
+2026-12-17 12:35:38.393	2026-12-02 09:58:39 INFO [httpx] HTTP Request: POST http://test/api/szjt/sso/exchange "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.393	2026-12-02 09:58:39 INFO [app.routers.szjt_sso] 穗建通 SSO 自动建号 user_id=1 username=szjt_1461613321869462235 szjt_uid=1461613321869462235
+2026-12-17 12:35:38.393	2026-12-02 09:58:39 WARNING [asyncio] Executing <Task pending name='starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro' coro=<BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro() running at C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\starlette\middleware\base.py:149> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[TaskGroup._spawn.<locals>.task_done() at C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\anyio\_backends\_asyncio.py:805] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\tasks.py:410> took 0.425 seconds
+2026-12-17 12:35:38.393	2026-12-02 09:58:35 INFO [httpx] HTTP Request: POST http://test/api/szjt/sso/exchange "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.393	2026-12-02 09:58:35 INFO [app.routers.szjt_sso] 穗建通 SSO 自动建号 user_id=1 username=szjt_1461613321869462235 szjt_uid=1461613321869462235
+2026-12-17 12:35:38.393	2026-12-02 09:58:35 WARNING [asyncio] Executing <Task pending name='starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro' coro=<BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro() running at C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\starlette\middleware\base.py:149> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[TaskGroup._spawn.<locals>.task_done() at C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\anyio\_backends\_asyncio.py:805] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\tasks.py:410> took 0.403 seconds
+2026-12-17 12:35:38.393	2026-12-02 09:58:32 INFO [httpx] HTTP Request: POST http://test/api/szjt/sso/exchange "HTTP/1.1 403 Forbidden"
+2026-12-17 12:35:38.393	2026-12-02 09:58:32 WARNING [asyncio] Executing <Task pending name='Task-2293' coro=<SzjtSsoRouterTests.test_super_admin_blocked_from_miniprogram_channel() running at D:\rokid\rokid\cloud-backend\tests\test_szjt_sso_router.py:150> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.354 seconds
+2026-12-17 12:35:38.393	2026-12-02 09:58:28 INFO [httpx] HTTP Request: POST http://test/api/szjt/sso/phone-login "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.393	2026-12-02 09:58:28 INFO [app.routers.szjt_sso] 穗建通 SSO 自动建号 user_id=1 username=szjt_1461613321869462235 szjt_uid=1461613321869462235
+2026-12-17 12:35:38.393	2026-12-02 09:58:28 WARNING [asyncio] Executing <Task pending name='starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro' coro=<BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro() running at C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\starlette\middleware\base.py:149> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[TaskGroup._spawn.<locals>.task_done() at C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\anyio\_backends\_asyncio.py:805] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\tasks.py:410> took 0.476 seconds
+2026-12-17 12:35:38.393	2026-12-02 09:58:25 INFO [httpx] HTTP Request: POST http://test/api/szjt/sso/phone-login "HTTP/1.1 404 Not Found"
+2026-12-17 12:35:38.393	2026-12-02 09:58:22 INFO [httpx] HTTP Request: POST http://test/api/szjt/sso/exchange "HTTP/1.1 503 Service Unavailable"
+2026-12-17 12:35:38.393	2026-12-02 09:58:18 INFO [httpx] HTTP Request: POST http://test/api/szjt/sso/exchange "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.393	2026-12-02 09:58:15 INFO [httpx] HTTP Request: POST http://test/api/szjt/sso/exchange "HTTP/1.1 403 Forbidden"
+2026-12-17 12:35:38.393	2026-12-02 09:58:15 WARNING [asyncio] Executing <Task pending name='starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro' coro=<BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro() running at C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\starlette\middleware\base.py:149> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[TaskGroup._spawn.<locals>.task_done() at C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\anyio\_backends\_asyncio.py:805] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\tasks.py:410> took 0.142 seconds
+2026-12-17 12:35:38.393	2026-12-02 09:58:11 WARNING [app.services.szjt_sso_client] szjt 拒绝 https://todo.example.com/api/open/todo/exchange: 穗建通业务错误（code=401）：签名校验失败 OPENAPI_SIGNATURE_ERROR
+2026-12-17 12:35:38.393	2026-12-02 09:58:10 WARNING [app.services.szjt_sso_client] szjt 拒绝 https://todo.example.com/api/open/todo/exchange: 穗建通业务错误（code=403）：票据已过期
+2026-12-17 12:35:38.393	2026-12-02 09:58:08 INFO [app.services.szjt_sso_client] szjt userCode 未存储，按文档规律派生：UC123
+2026-12-17 12:35:38.393	2026-12-02 09:58:08 INFO [app.services.szjt_sso_client] szjt userCode 未存储，按文档规律派生：UC1461613321869462235
+2026-12-17 12:35:38.393	2026-12-02 09:58:08 INFO [httpx] HTTP Request: GET http://10.0.0.2:9000/tenantgz/e-api/ods/query/zl_rectify_notice?projectCode=PRJ&pageNum=1&pageSize=20 "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.393	2026-12-02 09:58:08 INFO [httpx] HTTP Request: POST http://10.0.0.2:9000/auth/oauth2/token?grant_type=client_credentials&scope=server "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.393	2026-12-02 09:58:08 INFO [httpx] HTTP Request: GET http://10.0.0.2:9000/tenantgz/e-api/ods/query/zl_rectify_notice?projectCode=PRJ&pageNum=1&pageSize=20 "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.393	2026-12-02 09:58:08 INFO [httpx] HTTP Request: POST http://10.0.0.2:9000/auth/oauth2/token?grant_type=client_credentials&scope=server "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.393	2026-12-02 09:58:08 INFO [httpx] HTTP Request: GET http://10.0.0.2:9000/tenantgz/e-api/ods/query/zl_rectify_notice?projectCode=PRJ&pageNum=1&pageSize=20 "HTTP/1.1 403 Forbidden"
+2026-12-17 12:35:38.393	2026-12-02 09:58:08 INFO [httpx] HTTP Request: GET http://10.0.0.2:9000/tenantgz/e-api/ods/query/zl_rectify_notice?projectCode=PRJ&pageNum=1&pageSize=200 "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.393	2026-12-02 09:58:08 INFO [httpx] HTTP Request: GET http://10.0.0.2:9000/tenantgz/e-api/share/project/detail/PRJ2026S "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.393	2026-12-02 09:58:08 INFO [httpx] HTTP Request: GET http://10.0.0.2:9000/tenantgz/e-api/ods/query/zl_rectify_notice_reply?projectCode=PRJ&pageNum=1&pageSize=1 "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.393	2026-12-02 09:58:08 INFO [httpx] HTTP Request: GET http://10.0.0.2:9000/tenantgz/e-api/ods/query/hazard_record?projectCode=PRJ2026S&pageNum=1&pageSize=10&srcId=88&hazardStatus=%E6%95%B4%E6%94%B9%E5%90%88%E6%A0%BC "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.393	2026-12-02 09:57:03 INFO [app.services.model_config_service] 环境变量模式，无需初始化模型配置
+2026-12-17 12:35:38.393	2026-12-02 09:57:01 INFO [app.services.szcj_push_code_store] 012 记录 77 定位码已回写：SUPML202607000001
+2026-12-17 12:35:38.393	2026-12-02 09:57:00 INFO [app.services.szcj_push_code_store] 002 记录 77 定位码已回写：SUPSR202607000002
+2026-12-17 12:35:38.393	2026-12-02 09:57:00 INFO [app.services.szcj_push_code_store] 002 记录 77 定位码已回写：SUPSR202607000001
+2026-12-17 12:35:38.393	2026-12-02 09:57:00 INFO [httpx] HTTP Request: POST http://10.0.0.1:9000/tenantgz/e-api/ods/push/supervision/supervisor_patrol "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.393	2026-12-02 09:57:00 INFO [httpx] HTTP Request: POST http://10.0.0.1:9000/tenantgz/e-api/ods/push/supervision/supervisor_patrol "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.393	2026-12-02 09:57:00 INFO [httpx] HTTP Request: POST http://10.0.0.1:9000/tenantgz/e-api/ods/push/supervision/supervisor_patrol "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.393	2026-12-02 09:57:00 INFO [httpx] HTTP Request: POST http://10.0.0.1:9000/tenantgz/e-api/ods/push/supervision/supervisor_patrol "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.393	2026-12-02 09:57:00 INFO [httpx] HTTP Request: POST http://10.0.0.1:9000/tenantgz/e-api/ods/push/supervision/supervisor_patrol "HTTP/1.1 403 Forbidden"
+2026-12-17 12:35:38.393	2026-12-02 09:57:00 WARNING [app.services.szcj_push_client] 穗建通推送网络错误（第 4 次）supervision/supervisor_patrol: connection refused
+2026-12-17 12:35:38.393	2026-12-02 09:56:58 WARNING [app.services.szcj_push_client] 穗建通推送网络错误（第 3 次）supervision/supervisor_patrol: connection refused
+2026-12-17 12:35:38.393	2026-12-02 09:56:57 WARNING [app.services.szcj_push_client] 穗建通推送网络错误（第 2 次）supervision/supervisor_patrol: connection refused
+2026-12-17 12:35:38.393	2026-12-02 09:56:57 WARNING [app.services.szcj_push_client] 穗建通推送网络错误（第 1 次）supervision/supervisor_patrol: connection refused
+2026-12-17 12:35:38.392	2026-12-02 09:56:57 INFO [httpx] HTTP Request: POST http://10.0.0.1:9000/tenantgz/e-api/ods/push/supervision/supervisor_patrol "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.392	2026-12-02 09:56:56 WARNING [app.services.szcj_push_client] 穗建通推送可重试状态（第 1 次）supervision/supervisor_patrol: HTTP 503：{'msg': 'busy'}
+2026-12-17 12:35:38.392	2026-12-02 09:56:56 INFO [httpx] HTTP Request: POST http://10.0.0.1:9000/tenantgz/e-api/ods/push/supervision/supervisor_patrol "HTTP/1.1 503 Service Unavailable"
+2026-12-17 12:35:38.392	2026-12-02 09:56:56 INFO [httpx] HTTP Request: POST http://10.0.0.1:9000/tenantgz/e-api/ods/push/supervision/supervisor_patrol "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.392	2026-12-02 09:56:56 INFO [httpx] HTTP Request: POST http://10.0.0.1:9000/tenantgz/e-api/ods/push/supervision/supervisor_patrol "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.392	2026-12-02 09:56:56 INFO [httpx] HTTP Request: POST http://10.0.0.1:9000/tenantgz/e-api/ods/push/supervision/supervisor_patrol "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.392	2026-12-02 09:56:56 INFO [httpx] HTTP Request: POST http://10.0.0.1:9000/tenantgz/e-api/ods/push/supervision/supervisor_patrol "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.392	2026-12-02 09:56:56 INFO [httpx] HTTP Request: POST http://10.0.0.1:9000/auth/oauth2/token?grant_type=client_credentials&scope=server "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.392	2026-12-02 09:56:56 INFO [app.services.szcj_push_client] 穗建通 token 失效，重取后重放 supervision/supervisor_patrol（第 1 次尝试）
+2026-12-17 12:35:38.392	2026-12-02 09:56:56 INFO [httpx] HTTP Request: POST http://10.0.0.1:9000/tenantgz/e-api/ods/push/supervision/supervisor_patrol "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.392	2026-12-02 09:56:56 INFO [httpx] HTTP Request: POST http://10.0.0.1:9000/auth/oauth2/token?grant_type=client_credentials&scope=server "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.392	2026-12-02 09:56:56 INFO [httpx] HTTP Request: POST http://10.0.0.1:9000/tenantgz/e-api/ods/push/supervision/supervisor_patrol "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.392	2026-12-02 09:56:55 INFO [httpx] HTTP Request: POST http://10.0.0.1:9000/auth/oauth2/token?grant_type=client_credentials&scope=server "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.392	2026-12-02 09:56:55 INFO [app.services.szcj_push_client] 穗建通 token 失效，重取后重放 supervision/supervisor_patrol（第 1 次尝试）
+2026-12-17 12:35:38.392	2026-12-02 09:56:55 INFO [httpx] HTTP Request: POST http://10.0.0.1:9000/tenantgz/e-api/ods/push/supervision/supervisor_patrol "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.392	2026-12-02 09:56:55 INFO [httpx] HTTP Request: POST http://10.0.0.1:9000/auth/oauth2/token?grant_type=client_credentials&scope=server "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.392	2026-12-02 09:56:55 INFO [httpx] HTTP Request: POST http://10.0.0.1:9000/auth/oauth2/token?grant_type=client_credentials&scope=server "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.392	2026-12-02 09:56:55 INFO [httpx] HTTP Request: POST http://10.0.0.1:9000/tenantgz/e-api/ods/push/supervision/supervisor_patrol "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.392	2026-12-02 09:56:55 INFO [httpx] HTTP Request: POST http://10.0.0.1:9000/tenantgz/e-api/ods/push/supervision/supervisor_patrol "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.392	2026-12-02 09:56:55 INFO [httpx] HTTP Request: POST http://10.0.0.1:9000/auth/oauth2/token?grant_type=client_credentials&scope=server "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.392	2026-12-02 09:56:55 INFO [httpx] HTTP Request: POST http://10.0.0.1:9000/tenantgz/e-api/ods/push/supervision/supervisor_patrol "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.392	2026-12-02 09:56:55 INFO [httpx] HTTP Request: POST http://10.0.0.1:9000/auth/oauth2/token?grant_type=client_credentials&scope=server "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.392	2026-12-02 09:56:55 INFO [httpx] HTTP Request: POST http://10.0.0.1:9000/tenantgz/e-api/ods/push/supervision/supervisor_patrol "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.392	2026-12-02 09:56:55 INFO [app.services.szjt_sso_client] szjt userCode 未存储，按文档规律派生：UC1461613321869462235
+2026-12-17 12:35:38.392	2026-12-02 09:56:54 WARNING [app.services.subscribe_pages] [wechat_notice] 订阅消息 page 不在白名单，已丢弃跳转以避免整条通知发送失败: pages/task/detail?id=1
+2026-12-17 12:35:38.392	2026-12-02 09:56:53 WARNING [app.services.subscribe_pages] [wechat_notice] 订阅消息 page 不在白名单，已丢弃跳转以避免整条通知发送失败: pages/not-exist/index
+2026-12-17 12:35:38.392	2026-12-02 09:56:53 WARNING [app.services.subscribe_pages] [wechat_notice] 订阅消息 page 不在白名单，已丢弃跳转以避免整条通知发送失败: pages/hazard/detail
+2026-12-17 12:35:38.391	2026-12-02 09:56:53 WARNING [app.services.subscribe_pages] [wechat_notice] 订阅消息 page 不在白名单，已丢弃跳转以避免整条通知发送失败: pages/task/detail
+2026-12-17 12:35:38.391	2026-12-02 09:56:53 WARNING [app.services.subscribe_pages] [wechat_notice] 订阅消息 page 不在白名单，已丢弃跳转以避免整条通知发送失败: pages/document/detail
+2026-12-17 12:35:38.391	2026-12-02 09:56:45 INFO [app.services.model_config_service] 环境变量模式，无需初始化模型配置
+2026-12-17 12:35:38.391	2026-12-02 09:56:45 WARNING [app.services.doc_quality] doc review timed out after 4.0s
+2026-12-17 12:35:38.391	2026-12-02 09:56:41 WARNING [asyncio] Executing <Task pending name='Task-1994' coro=<RecordTypeTbdTests.test_spoken_record_with_content_falls_to_tbd() running at D:\rokid\rokid\cloud-backend\tests\test_record_type_tbd.py:153> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.563 seconds
+2026-12-17 12:35:38.391	2026-12-02 09:56:41 INFO [app.services.agent_tools] [多图分组调试] 工具层入口: has_pending_split=False pending_groups=0 args.record_type=待定 images=0 is_confirm=True
+2026-12-17 12:35:38.391	2026-12-02 09:56:41 INFO [app.routers.agent] hazard-check msg='记录现场工作' intent=False tool='create_work_record' rt='待定'
+2026-12-17 12:35:38.391	2026-12-02 09:56:41 INFO [app.routers.agent] A层零必填：口述建记录+类型不明 → 落待定（先留痕，回头分类）
+2026-12-17 12:35:38.391	(Background on this error at: https://sqlalche.me/e/20/e3q8)
+2026-12-17 12:35:38.391	[parameters: (7, 5, 0)]
+2026-12-17 12:35:38.391	 LIMIT ? OFFSET ?]
+2026-12-17 12:35:38.391	WHERE documents.project_id = ? ORDER BY documents.created_at DESC
+2026-12-17 12:35:38.391	FROM documents 
+2026-12-17 12:35:38.391	[SQL: SELECT documents.id, documents.doc_type, documents.doc_number, documents.project_id, documents.creator_id, documents.status, documents.title, documents.content, documents.attached_images, documents.form_code, documents.docx_path, documents.pdf_path, documents.markdown_path, documents.content_revision, documents.reviewed_at, documents.reviewed_by, documents.signed_pdf_path, documents.signed_at, documents.signed_by, documents.location, documents.weather, documents.section, documents.created_at, documents.updated_at, documents.archive_sync_status, documents.archive_sync_error, documents.archive_synced_revision, documents.archive_kb_document_id 
+2026-12-17 12:35:38.391	sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) no such table: documents
+2026-12-17 12:35:38.391	    result = function()
+2026-12-17 12:35:38.391	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\aiosqlite\core.py", line 63, in _connection_worker_thread
+2026-12-17 12:35:38.391	           ^^^^^^^^^^^^
+2026-12-17 12:35:38.391	    return await future
+2026-12-17 12:35:38.391	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\aiosqlite\core.py", line 160, in _execute
+2026-12-17 12:35:38.391	           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.391	    return await self._conn._execute(fn, *args, **kwargs)
+2026-12-17 12:35:38.391	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\aiosqlite\cursor.py", line 32, in _execute
+2026-12-17 12:35:38.391	    await self._execute(self._cursor.execute, sql, parameters)
+2026-12-17 12:35:38.391	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\aiosqlite\cursor.py", line 40, in execute
+2026-12-17 12:35:38.391	            ^^^^^^^^^^^^
+2026-12-17 12:35:38.391	    value = await result
+2026-12-17 12:35:38.391	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\util\_concurrency_py3k.py", line 196, in greenlet_spawn
+2026-12-17 12:35:38.391	           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+2026-12-17 12:35:38.391	    return current.parent.switch(awaitable)  # type: ignore[no-any-return,attr-defined] # noqa: E501
+2026-12-17 12:35:38.391	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\util\_concurrency_py3k.py", line 132, in await_only
+2026-12-17 12:35:38.391	    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.391	    self.await_(_cursor.execute(operation, parameters))
+2026-12-17 12:35:38.391	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\dialects\sqlite\aiosqlite.py", line 129, in execute
+2026-12-17 12:35:38.391	    raise error
+2026-12-17 12:35:38.391	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\dialects\sqlite\aiosqlite.py", line 298, in _handle_exception
+2026-12-17 12:35:38.391	    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+2026-12-17 12:35:38.391	    self._adapt_connection._handle_exception(error)
+2026-12-17 12:35:38.391	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\dialects\sqlite\aiosqlite.py", line 147, in execute
+2026-12-17 12:35:38.391	    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.391	    cursor.execute(statement, parameters)
+2026-12-17 12:35:38.391	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\engine\default.py", line 941, in do_execute
+2026-12-17 12:35:38.390	    ^
+2026-12-17 12:35:38.390	    )
+2026-12-17 12:35:38.390	        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.390	        cursor, str_statement, effective_parameters, context
+2026-12-17 12:35:38.390	    ~~~~~~~~~~~~~~~~~~~~~~~^
+2026-12-17 12:35:38.390	    self.dialect.do_execute(
+2026-12-17 12:35:38.390	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\engine\base.py", line 1967, in _exec_single_context
+2026-12-17 12:35:38.390	    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+2026-12-17 12:35:38.390	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\engine\base.py", line 2355, in _handle_dbapi_exception
+2026-12-17 12:35:38.390	    ^
+2026-12-17 12:35:38.390	    )
+2026-12-17 12:35:38.390	        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.390	        e, str_statement, effective_parameters, cursor, context
+2026-12-17 12:35:38.390	    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+2026-12-17 12:35:38.390	    self._handle_dbapi_exception(
+2026-12-17 12:35:38.390	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\engine\base.py", line 1986, in _exec_single_context
+2026-12-17 12:35:38.390	    ^
+2026-12-17 12:35:38.390	    )
+2026-12-17 12:35:38.390	        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.390	        dialect, context, statement, parameters
+2026-12-17 12:35:38.390	           ~~~~~~~~~~~~~~~~~~~~~~~~~^
+2026-12-17 12:35:38.390	    return self._exec_single_context(
+2026-12-17 12:35:38.390	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\engine\base.py", line 1846, in _execute_context
+2026-12-17 12:35:38.390	    )
+2026-12-17 12:35:38.390	        cache_hit=cache_hit,
+2026-12-17 12:35:38.390	    ...<8 lines>...
+2026-12-17 12:35:38.390	        dialect,
+2026-12-17 12:35:38.390	    ret = self._execute_context(
+2026-12-17 12:35:38.390	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\engine\base.py", line 1640, in _execute_clauseelement
+2026-12-17 12:35:38.390	    ^
+2026-12-17 12:35:38.390	    )
+2026-12-17 12:35:38.390	        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.390	        self, distilled_params, execution_options
+2026-12-17 12:35:38.390	           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+2026-12-17 12:35:38.390	    return connection._execute_clauseelement(
+2026-12-17 12:35:38.390	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\sql\elements.py", line 515, in _execute_on_connection
+2026-12-17 12:35:38.390	    )
+2026-12-17 12:35:38.390	        execution_options or NO_OPTIONS,
+2026-12-17 12:35:38.390	        distilled_parameters,
+2026-12-17 12:35:38.390	        self,
+2026-12-17 12:35:38.390	    return meth(
+2026-12-17 12:35:38.390	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\engine\base.py", line 1418, in execute
+2026-12-17 12:35:38.390	    )
+2026-12-17 12:35:38.390	        statement, params or {}, execution_options=execution_options
+2026-12-17 12:35:38.390	    result = conn.execute(
+2026-12-17 12:35:38.390	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\orm\context.py", line 305, in orm_execute_statement
+2026-12-17 12:35:38.390	    ^
+2026-12-17 12:35:38.390	    )
+2026-12-17 12:35:38.390	        ^^^^^
+2026-12-17 12:35:38.390	        conn,
+2026-12-17 12:35:38.390	    ...<4 lines>...
+2026-12-17 12:35:38.390	        ^^^^^
+2026-12-17 12:35:38.389	        self,
+2026-12-17 12:35:38.389	                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+2026-12-17 12:35:38.389	    result: Result[Any] = compile_state_cls.orm_execute_statement(
+2026-12-17 12:35:38.389	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\orm\session.py", line 2247, in _execute_internal
+2026-12-17 12:35:38.389	    ^
+2026-12-17 12:35:38.389	    )
+2026-12-17 12:35:38.389	        ^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.389	        _add_event=_add_event,
+2026-12-17 12:35:38.389	    ...<4 lines>...
+2026-12-17 12:35:38.389	        ^^^^^^^^^^
+2026-12-17 12:35:38.389	        statement,
+2026-12-17 12:35:38.389	           ~~~~~~~~~~~~~~~~~~~~~~^
+2026-12-17 12:35:38.389	    return self._execute_internal(
+2026-12-17 12:35:38.389	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\orm\session.py", line 2362, in execute
+2026-12-17 12:35:38.389	    result = context.throw(*sys.exc_info())
+2026-12-17 12:35:38.389	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\util\_concurrency_py3k.py", line 201, in greenlet_spawn
+2026-12-17 12:35:38.389	    ^
+2026-12-17 12:35:38.389	    )
+2026-12-17 12:35:38.389	    ...<6 lines>...
+2026-12-17 12:35:38.389	             ^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.389	    result = await greenlet_spawn(
+2026-12-17 12:35:38.389	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\ext\asyncio\session.py", line 461, in execute
+2026-12-17 12:35:38.389	    )
+2026-12-17 12:35:38.389	    ...<4 lines>...
+2026-12-17 12:35:38.389	    await db.execute(
+2026-12-17 12:35:38.389	  File "D:\rokid\rokid\cloud-backend\app\services\agent_materials.py", line 262, in _collect_records
+2026-12-17 12:35:38.389	                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.389	    buckets.append(await _collect_records(db, user.id, project_id))
+2026-12-17 12:35:38.389	  File "D:\rokid\rokid\cloud-backend\app\services\agent_materials.py", line 343, in collect
+2026-12-17 12:35:38.388	    ^
+2026-12-17 12:35:38.388	    )
+2026-12-17 12:35:38.388	    ...<8 lines>...
+2026-12-17 12:35:38.388	                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.388	    collected = await agent_materials.collect(
+2026-12-17 12:35:38.388	  File "D:\rokid\rokid\cloud-backend\app\routers\agent.py", line 2460, in _agent_chat_impl
+2026-12-17 12:35:38.388	Traceback (most recent call last):
+2026-12-17 12:35:38.388	
+2026-12-17 12:35:38.388	The above exception was the direct cause of the following exception:
+2026-12-17 12:35:38.388	
+2026-12-17 12:35:38.388	sqlite3.OperationalError: no such table: documents
+2026-12-17 12:35:38.388	    result = function()
+2026-12-17 12:35:38.388	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\aiosqlite\core.py", line 63, in _connection_worker_thread
+2026-12-17 12:35:38.388	           ^^^^^^^^^^^^
+2026-12-17 12:35:38.388	    return await future
+2026-12-17 12:35:38.388	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\aiosqlite\core.py", line 160, in _execute
+2026-12-17 12:35:38.388	           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.388	    return await self._conn._execute(fn, *args, **kwargs)
+2026-12-17 12:35:38.388	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\aiosqlite\cursor.py", line 32, in _execute
+2026-12-17 12:35:38.388	    await self._execute(self._cursor.execute, sql, parameters)
+2026-12-17 12:35:38.388	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\aiosqlite\cursor.py", line 40, in execute
+2026-12-17 12:35:38.388	            ^^^^^^^^^^^^
+2026-12-17 12:35:38.388	    value = await result
+2026-12-17 12:35:38.388	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\util\_concurrency_py3k.py", line 196, in greenlet_spawn
+2026-12-17 12:35:38.388	           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+2026-12-17 12:35:38.388	    return current.parent.switch(awaitable)  # type: ignore[no-any-return,attr-defined] # noqa: E501
+2026-12-17 12:35:38.388	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\util\_concurrency_py3k.py", line 132, in await_only
+2026-12-17 12:35:38.388	    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.388	    self.await_(_cursor.execute(operation, parameters))
+2026-12-17 12:35:38.388	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\dialects\sqlite\aiosqlite.py", line 129, in execute
+2026-12-17 12:35:38.388	    raise error
+2026-12-17 12:35:38.388	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\dialects\sqlite\aiosqlite.py", line 298, in _handle_exception
+2026-12-17 12:35:38.388	    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+2026-12-17 12:35:38.388	    self._adapt_connection._handle_exception(error)
+2026-12-17 12:35:38.388	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\dialects\sqlite\aiosqlite.py", line 147, in execute
+2026-12-17 12:35:38.388	    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.388	    cursor.execute(statement, parameters)
+2026-12-17 12:35:38.388	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\engine\default.py", line 941, in do_execute
+2026-12-17 12:35:38.388	    ^
+2026-12-17 12:35:38.388	    )
+2026-12-17 12:35:38.388	        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.388	        cursor, str_statement, effective_parameters, context
+2026-12-17 12:35:38.388	    ~~~~~~~~~~~~~~~~~~~~~~~^
+2026-12-17 12:35:38.388	    self.dialect.do_execute(
+2026-12-17 12:35:38.388	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\engine\base.py", line 1967, in _exec_single_context
+2026-12-17 12:35:38.388	Traceback (most recent call last):
+2026-12-17 12:35:38.388	2026-12-02 09:56:40 WARNING [app.routers.agent] 材料收集失败，本轮按现有上下文继续
+2026-12-17 12:35:38.388	2026-12-02 09:56:40 INFO [app.routers.agent] hazard-check msg='用户上传资料，尚未说明整理用途' intent=False tool='' rt=None
+2026-12-17 12:35:38.388	2026-12-02 09:56:40 INFO [app.routers.agent] A层零必填改版：有证据且类型不明 → 先问一句类型（证据入草稿，答后建）
+2026-12-17 12:35:38.388	2026-12-02 09:56:40 INFO [httpx] HTTP Request: POST https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.388	2026-12-02 09:56:33 WARNING [asyncio] Executing <Task pending name='Task-1985' coro=<RecordTypeTbdTests.test_photo_only_without_speech_keeps_asking() running at D:\rokid\rokid\cloud-backend\tests\test_record_type_tbd.py:193> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.483 seconds
+2026-12-17 12:35:38.388	2026-12-02 09:56:31 WARNING [app.services.record_import_service] 文档记录抽取失败（文本.txt）：模型不可用
+2026-12-17 12:35:38.387	2026-12-02 09:56:10 INFO [app.db] 数据库迁移：已添加字段 work_records.acceptance_participants
+2026-12-17 12:35:38.387	2026-12-02 09:56:10 INFO [app.db] 数据库迁移：已添加字段 work_records.station_process
+2026-12-17 12:35:38.387	2026-12-02 09:56:10 INFO [app.db] 数据库迁移：已添加字段 work_records.inspection_end_time
+2026-12-17 12:35:38.387	2026-12-02 09:56:10 INFO [app.db] 数据库迁移：已添加字段 work_records.inspection_start_time
+2026-12-17 12:35:38.387	2026-12-02 09:56:10 INFO [app.db] 数据库迁移：已添加字段 work_records.worker_count
+2026-12-17 12:35:38.387	2026-12-02 09:56:10 INFO [app.db] 数据库迁移：已添加字段 work_records.record_date
+2026-12-17 12:35:38.387	2026-12-02 09:56:10 INFO [app.db] 数据库迁移：已添加字段 parallel_inspections.generated_doc_id
+2026-12-17 12:35:38.387	2026-12-02 09:56:10 INFO [app.db] 数据库迁移：已添加字段 parallel_inspections.method
+2026-12-17 12:35:38.387	2026-12-02 09:56:10 INFO [app.db] 数据库迁移：已添加字段 documents.reviewed_by
+2026-12-17 12:35:38.387	2026-12-02 09:56:10 INFO [app.db] 数据库迁移：已添加字段 documents.reviewed_at
+2026-12-17 12:35:38.387	2026-12-02 09:56:10 INFO [app.db] 数据库迁移：已添加字段 documents.content_revision
+2026-12-17 12:35:38.387	2026-12-02 09:56:10 INFO [app.db] 数据库迁移：已添加字段 projects.seal_signature_id
+2026-12-17 12:35:38.387	2026-12-02 09:56:10 INFO [app.db] 数据库迁移：已添加字段 projects.longitude
+2026-12-17 12:35:38.387	2026-12-02 09:56:10 INFO [app.db] 数据库迁移：已添加字段 projects.latitude
+2026-12-17 12:35:38.387	2026-12-02 09:56:10 INFO [app.db] 数据库迁移：已添加字段 projects.acceptance_participants
+2026-12-17 12:35:38.387	2026-12-02 09:56:10 INFO [app.db] 数据库迁移：已添加字段 projects.supervision_org
+2026-12-17 12:35:38.387	2026-12-02 09:56:10 INFO [app.db] 数据库迁移：已添加字段 projects.supervision_unit
+2026-12-17 12:35:38.387	2026-12-02 09:56:10 INFO [app.db] 数据库迁移：已添加字段 projects.construction_unit
+2026-12-17 12:35:38.387	2026-12-02 09:56:10 INFO [app.db] 数据库迁移：已添加字段 projects.eng_type
+2026-12-17 12:35:38.387	2026-12-02 09:56:07 WARNING [asyncio] Executing <Task pending name='Task-1935' coro=<RecordRepairTests.test_upgrade_adds_old_columns_without_changing_history() running at D:\rokid\rokid\cloud-backend\tests\test_record_fields_repair.py:324> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.105 seconds
+2026-12-17 12:35:38.387	2026-12-02 09:56:04 WARNING [asyncio] Executing <Task finished name='Task-1929' coro=<RecordRepairTests.test_template_signoff_image_is_inserted_only_at_role_marker() done, defined at D:\rokid\rokid\cloud-backend\tests\test_record_fields_repair.py:542> exception=FileNotFoundError('签名图片不存在') created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.125 seconds
+2026-12-17 12:35:38.387	2026-12-02 09:56:02 WARNING [asyncio] Executing <Task pending name='Task-1923' coro=<RecordRepairTests.test_template_signing_updates_word_pdf_and_linked_record_together() running at D:\rokid\rokid\cloud-backend\tests\test_record_fields_repair.py:631> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.297 seconds
+2026-12-17 12:35:38.387	2026-12-02 09:56:01 WARNING [asyncio] Executing <Task pending name='Task-1923' coro=<RecordRepairTests.test_template_signing_updates_word_pdf_and_linked_record_together() running at D:\rokid\rokid\cloud-backend\tests\test_record_fields_repair.py:622> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.285 seconds
+2026-12-17 12:35:38.387	2026-12-02 09:56:01 WARNING [asyncio] Executing <Task pending name='Task-1923' coro=<RecordRepairTests.test_template_signing_updates_word_pdf_and_linked_record_together() running at D:\rokid\rokid\cloud-backend\tests\test_record_fields_repair.py:618> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.115 seconds
+2026-12-17 12:35:38.387	2026-12-02 09:55:51 WARNING [asyncio] Executing <Task finished name='Task-1905' coro=<RecordRepairTests.test_signatures_reject_unversioned_content_change() done, defined at D:\rokid\rokid\cloud-backend\tests\test_record_fields_repair.py:520> result=None created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.373 seconds
+2026-12-17 12:35:38.387	2026-12-02 09:55:51 WARNING [asyncio] Executing <Task pending name='Task-1905' coro=<RecordRepairTests.test_signatures_reject_unversioned_content_change() running at D:\rokid\rokid\cloud-backend\tests\test_record_fields_repair.py:524> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.429 seconds
+2026-12-17 12:35:38.387	2026-12-02 09:55:50 WARNING [asyncio] Executing <Task pending name='Task-1905' coro=<RecordRepairTests.test_signatures_reject_unversioned_content_change() running at D:\rokid\rokid\cloud-backend\tests\test_record_fields_repair.py:523> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.406 seconds
+2026-12-17 12:35:38.387	2026-12-02 09:55:50 WARNING [asyncio] Executing <Task pending name='Task-1905' coro=<RecordRepairTests.test_signatures_reject_unversioned_content_change() running at D:\rokid\rokid\cloud-backend\tests\test_record_fields_repair.py:523> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.444 seconds
+2026-12-17 12:35:38.387	2026-12-02 09:55:46 WARNING [asyncio] Executing <Task pending name='Task-1899' coro=<RecordRepairTests.test_signature_slot_role_and_history_preservation() running at D:\rokid\rokid\cloud-backend\tests\test_record_fields_repair.py:423> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.460 seconds
+2026-12-17 12:35:38.386	2026-12-02 09:55:45 WARNING [asyncio] Executing <Task pending name='Task-1899' coro=<RecordRepairTests.test_signature_slot_role_and_history_preservation() running at D:\rokid\rokid\cloud-backend\tests\test_record_fields_repair.py:421> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.410 seconds
+2026-12-17 12:35:38.386	2026-12-02 09:55:42 WARNING [asyncio] Executing <Task pending name='Task-1893' coro=<RecordRepairTests.test_signature_password_and_ownership() running at D:\rokid\rokid\cloud-backend\tests\test_record_fields_repair.py:290> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.473 seconds
+2026-12-17 12:35:38.386	2026-12-02 09:55:41 WARNING [asyncio] Executing <Task pending name='Task-1893' coro=<RecordRepairTests.test_signature_password_and_ownership() running at D:\rokid\rokid\cloud-backend\tests\test_record_fields_repair.py:289> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.367 seconds
+2026-12-17 12:35:38.386	2026-12-02 09:55:41 WARNING [asyncio] Executing <Task pending name='Task-1893' coro=<RecordRepairTests.test_signature_password_and_ownership() running at D:\rokid\rokid\cloud-backend\tests\test_record_fields_repair.py:287> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.400 seconds
+2026-12-17 12:35:38.386	2026-12-02 09:55:29 WARNING [asyncio] Executing <Task pending name='Task-1874' coro=<RecordRepairTests.test_repeat_generation_keeps_signed_snapshot() running at D:\rokid\rokid\cloud-backend\tests\test_record_fields_repair.py:504> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.399 seconds
+2026-12-17 12:35:38.386	2026-12-02 09:55:28 WARNING [asyncio] Executing <Task pending name='Task-1874' coro=<RecordRepairTests.test_repeat_generation_keeps_signed_snapshot() running at D:\rokid\rokid\cloud-backend\tests\test_record_fields_repair.py:503> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.395 seconds
+2026-12-17 12:35:38.386	2026-12-02 09:54:58 WARNING [asyncio] Executing <Task finished name='Task-1820' coro=<RecordRepairTests.test_notice_word_contains_problem_organization_and_date() done, defined at D:\rokid\rokid\cloud-backend\tests\test_record_fields_repair.py:493> result=None created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.221 seconds
+2026-12-17 12:35:38.386	2026-12-02 09:54:54 WARNING [asyncio] Executing <Task finished name='Task-1814' coro=<RecordRepairTests.test_notice_signatures_have_real_template_anchors() done, defined at D:\rokid\rokid\cloud-backend\tests\test_record_fields_repair.py:585> exception=FileNotFoundError('签名图片不存在') created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.154 seconds
+2026-12-17 12:35:38.386	2026-12-02 09:54:50 WARNING [asyncio] Executing <Task pending name='Task-1808' coro=<RecordRepairTests.test_multisign_history_independence_and_revision() running at D:\rokid\rokid\cloud-backend\tests\test_record_fields_repair.py:274> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.516 seconds
+2026-12-17 12:35:38.386	2026-12-02 09:54:49 WARNING [asyncio] Executing <Task pending name='Task-1808' coro=<RecordRepairTests.test_multisign_history_independence_and_revision() running at D:\rokid\rokid\cloud-backend\tests\test_record_fields_repair.py:273> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.501 seconds
+2026-12-17 12:35:38.386	2026-12-02 09:54:49 WARNING [asyncio] Executing <Task pending name='Task-1808' coro=<RecordRepairTests.test_multisign_history_independence_and_revision() running at D:\rokid\rokid\cloud-backend\tests\test_record_fields_repair.py:272> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.447 seconds
+2026-12-17 12:35:38.386	2026-12-02 09:54:48 WARNING [asyncio] Executing <Task pending name='Task-1808' coro=<RecordRepairTests.test_multisign_history_independence_and_revision() running at D:\rokid\rokid\cloud-backend\tests\test_record_fields_repair.py:272> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.437 seconds
+2026-12-17 12:35:38.386	2026-12-02 09:54:41 WARNING [app.routers.work_record] 省统表文书生成失败，降级为普通文书：500: 模板文件缺失：模板缺失
+2026-12-17 12:35:38.386	2026-12-02 09:54:34 WARNING [asyncio] Executing <Task finished name='Task-1784' coro=<RecordRepairTests.test_log_and_monthly_report_signatures_have_real_template_anchors() done, defined at D:\rokid\rokid\cloud-backend\tests\test_record_fields_repair.py:560> exception=FileNotFoundError('签名图片不存在') created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.113 seconds
+2026-12-17 12:35:38.386	2026-12-02 09:54:28 INFO [httpx] HTTP Request: POST http://local/parallel "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.386	2026-12-02 09:54:06 WARNING [asyncio] Executing <Task finished name='Task-1748' coro=<RecordRepairTests.test_daily_log_full_sources_no_cross_project_leak() done, defined at D:\rokid\rokid\cloud-backend\tests\test_record_fields_repair.py:236> result=None created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.248 seconds
+2026-12-17 12:35:38.386	2026-12-02 09:54:06 WARNING [asyncio] Executing <Task pending name='Task-1748' coro=<RecordRepairTests.test_daily_log_full_sources_no_cross_project_leak() running at D:\rokid\rokid\cloud-backend\tests\test_record_fields_repair.py:245> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 1.254 seconds
+2026-12-17 12:35:38.385	2026-12-02 09:53:45 WARNING [app.services.quality_guard] 缺项汇总查询失败: RuntimeError
+2026-12-17 12:35:38.385	2026-12-02 09:53:44 INFO [httpx] HTTP Request: GET http://testserver/exports/__probe_not_exist__.bin "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.385	2026-12-02 09:53:44 INFO [httpx] HTTP Request: GET http://testserver/uploads/__probe_not_exist__.bin "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.385	2026-12-02 09:53:44 WARNING [app.services.agent_tools] 省统表天气预填失败（不影响建表）：网络超时
+2026-12-17 12:35:38.385	2026-12-02 09:53:15 INFO [app.services.model_config_service] 环境变量模式，无需初始化模型配置
+2026-12-17 12:35:38.385	2026-12-02 09:52:41 INFO [app.db] 数据库迁移：已添加字段 knowledge_documents.source_document_ref
+2026-12-17 12:35:38.385	2026-12-02 09:52:41 INFO [app.db] 数据库迁移：已添加字段 knowledge_documents.source_document_id
+2026-12-17 12:35:38.385	NameError: name 'ex' is not defined
+2026-12-17 12:35:38.385	    raise NameError("name 'ex' is not defined")
+2026-12-17 12:35:38.385	  File "D:\rokid\rokid\cloud-backend\tests\test_period_batch_greenlet.py", line 124, in fake_aggregate
+2026-12-17 12:35:38.385	    ^
+2026-12-17 12:35:38.385	    )
+2026-12-17 12:35:38.385	    ...<7 lines>...
+2026-12-17 12:35:38.385	          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.385	    res = await generate_aggregate_doc(
+2026-12-17 12:35:38.385	  File "D:\rokid\rokid\cloud-backend\app\services\period_report_service.py", line 1703, in generate_daily_batch
+2026-12-17 12:35:38.385	Traceback (most recent call last):
+2026-12-17 12:35:38.385	2026-12-02 09:52:26 ERROR [app.services.period_report_service] 项目 1 周报生成失败
+2026-12-17 12:35:38.385	NameError: name 'ex' is not defined
+2026-12-17 12:35:38.385	    raise NameError("name 'ex' is not defined")
+2026-12-17 12:35:38.385	  File "D:\rokid\rokid\cloud-backend\tests\test_period_batch_greenlet.py", line 152, in boom
+2026-12-17 12:35:38.385	    ^
+2026-12-17 12:35:38.385	    )
+2026-12-17 12:35:38.385	    ...<2 lines>...
+2026-12-17 12:35:38.385	          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.385	    res = await generate_supervision_log(
+2026-12-17 12:35:38.385	  File "D:\rokid\rokid\cloud-backend\app\services\period_report_service.py", line 1668, in generate_daily_batch
+2026-12-17 12:35:38.385	Traceback (most recent call last):
+2026-12-17 12:35:38.385	2026-12-02 09:52:14 ERROR [app.services.period_report_service] 项目 2 监理日志生成失败
+2026-12-17 12:35:38.385	NameError: name 'ex' is not defined
+2026-12-17 12:35:38.385	    raise NameError("name 'ex' is not defined")
+2026-12-17 12:35:38.384	  File "D:\rokid\rokid\cloud-backend\tests\test_period_batch_greenlet.py", line 152, in boom
+2026-12-17 12:35:38.384	    ^
+2026-12-17 12:35:38.384	    )
+2026-12-17 12:35:38.384	    ...<2 lines>...
+2026-12-17 12:35:38.384	          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.384	    res = await generate_supervision_log(
+2026-12-17 12:35:38.384	  File "D:\rokid\rokid\cloud-backend\app\services\period_report_service.py", line 1668, in generate_daily_batch
+2026-12-17 12:35:38.384	Traceback (most recent call last):
+2026-12-17 12:35:38.384	2026-12-02 09:52:14 ERROR [app.services.period_report_service] 项目 1 监理日志生成失败
+2026-12-17 12:35:38.384	2026-12-02 09:52:09 INFO [app.services.agent_tools] [多图分组调试] ✅ 确认轮 → 走 _create_split_records, 2 groups
+2026-12-17 12:35:38.384	2026-12-02 09:52:09 INFO [app.services.agent_tools] [多图分组调试] 工具层入口: has_pending_split=True pending_groups=2 args.record_type=None images=0 is_confirm=True
+2026-12-17 12:35:38.384	2026-12-02 09:52:09 INFO [app.services.agent_tools] [多图分组调试] vision分组写入 _agent_pending_split: 2 groups, args has key=True
+2026-12-17 12:35:38.384	2026-12-02 09:52:09 INFO [app.services.agent_tools] [多图分组调试] 工具层入口: has_pending_split=False pending_groups=0 args.record_type=None images=4 is_confirm=False
+2026-12-17 12:35:38.384	2026-12-02 09:52:09 INFO [app.services.agent_tools] [多图分组调试] 工具层入口: has_pending_split=False pending_groups=0 args.record_type=None images=5 is_confirm=False
+2026-12-17 12:35:38.384	2026-12-02 09:52:09 INFO [app.services.agent_tools] [多图分组调试] vision分组写入 _agent_pending_split: 3 groups, args has key=True
+2026-12-17 12:35:38.384	2026-12-02 09:52:09 INFO [app.services.agent_tools] [多图分组调试] 工具层入口: has_pending_split=False pending_groups=0 args.record_type=None images=9 is_confirm=False
+2026-12-17 12:35:38.384	2026-12-02 09:52:09 INFO [app.services.agent_tools] [多图分组调试] ✅ 确认轮 → 走 _create_split_records, 3 groups
+2026-12-17 12:35:38.384	2026-12-02 09:52:09 INFO [app.services.agent_tools] [多图分组调试] 工具层入口: has_pending_split=True pending_groups=3 args.record_type=None images=0 is_confirm=True
+2026-12-17 12:35:38.384	2026-12-02 09:52:09 INFO [app.services.agent_tools] [多图分组调试] vision分组写入 _agent_pending_split: 3 groups, args has key=True
+2026-12-17 12:35:38.384	2026-12-02 09:52:09 INFO [app.services.agent_tools] [多图分组调试] 工具层入口: has_pending_split=False pending_groups=0 args.record_type=None images=9 is_confirm=False
+2026-12-17 12:35:38.384	2026-12-02 09:52:09 INFO [app.services.agent_tools] [多图分组调试] ✅ 确认轮 → 走 _create_split_records, 3 groups
+2026-12-17 12:35:38.384	2026-12-02 09:52:09 INFO [app.services.agent_tools] [多图分组调试] 工具层入口: has_pending_split=True pending_groups=3 args.record_type=None images=0 is_confirm=True
+2026-12-17 12:35:38.384	2026-12-02 09:52:09 INFO [app.services.agent_tools] [多图分组调试] vision分组写入 _agent_pending_split: 3 groups, args has key=True
+2026-12-17 12:35:38.384	2026-12-02 09:52:09 INFO [app.services.agent_tools] [多图分组调试] 工具层入口: has_pending_split=False pending_groups=0 args.record_type=None images=9 is_confirm=True
+2026-12-17 12:35:38.384	2026-12-02 09:52:09 INFO [httpx] HTTP Request: POST https://models.example.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-12-17 12:35:38.384	2026-12-02 09:52:09 INFO [httpx] HTTP Request: POST https://models.example.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.384	2026-12-02 09:52:09 INFO [httpx] HTTP Request: POST https://models.example.com/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-12-17 12:35:38.384	2026-12-02 09:52:09 INFO [httpx] HTTP Request: POST https://voice.example.com/v1/audio/speech "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.384	2026-12-02 09:52:09 INFO [httpx] HTTP Request: POST https://speech.example.com/v1/audio/transcriptions "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.384	2026-12-02 09:52:09 INFO [httpx] HTTP Request: GET https://result.oss-cn-beijing.aliyuncs.com/audio.mp3 "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.384	2026-12-02 09:52:09 INFO [httpx] HTTP Request: POST https://workspace.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/tts/SpeechSynthesizer "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.384	2026-12-02 09:52:09 INFO [httpx] HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.384	2026-12-02 09:52:09 INFO [httpx] HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 429 Too Many Requests"
+2026-12-17 12:35:38.384	2026-12-02 09:52:09 INFO [httpx] HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.384	2026-12-02 09:52:09 INFO [httpx] HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.384	2026-12-02 09:52:09 INFO [httpx] HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.384	2026-12-02 09:52:09 INFO [httpx] HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.384	2026-12-02 09:52:09 INFO [httpx] HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.384	2026-12-02 09:52:08 INFO [httpx] HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 429 Too Many Requests"
+2026-12-17 12:35:38.383	2026-12-02 09:52:08 INFO [httpx] HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.383	2026-12-02 09:52:08 INFO [httpx] HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.383	2026-12-02 09:52:08 INFO [httpx] HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.383	2026-12-02 09:52:08 INFO [httpx] HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.383	2026-12-02 09:52:08 INFO [httpx] HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.383	2026-12-02 09:52:05 INFO [app.services.model_config_service] 环境变量模式，无需初始化模型配置
+2026-12-17 12:35:38.383	2026-12-02 09:52:03 INFO [httpx] HTTP Request: POST https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.383	2026-12-02 09:51:37 WARNING [asyncio] Executing <Task pending name='Task-1215' coro=<KnowledgeScopeTests.test_document_category_does_not_query_graph() running at D:\rokid\rokid\cloud-backend\tests\test_knowledge_scope.py:83> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.620 seconds
+2026-12-17 12:35:38.383	(Background on this error at: https://sqlalche.me/e/20/e3q8)
+2026-12-17 12:35:38.383	FROM kb_chunks]
+2026-12-17 12:35:38.383	[SQL: SELECT count(kb_chunks.id) AS count_1, max(kb_chunks.id) AS max_1 
+2026-12-17 12:35:38.383	2026-12-02 09:51:36 WARNING [app.services.rag_index] RAG 索引不可用：(sqlite3.OperationalError) no such table: kb_chunks
+2026-12-17 12:35:38.383	2026-12-02 09:51:36 INFO [httpx] HTTP Request: POST https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.383	2026-12-02 09:51:10 WARNING [asyncio] Executing <Task pending name='Task-1210' coro=<KnowledgeScopeTests.test_all_scope_combines_documents_and_knowledge_graph() running at D:\rokid\rokid\cloud-backend\tests\test_knowledge_scope.py:52> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.522 seconds
+2026-12-17 12:35:38.383	(Background on this error at: https://sqlalche.me/e/20/e3q8)
+2026-12-17 12:35:38.383	FROM kb_chunks]
+2026-12-17 12:35:38.383	[SQL: SELECT count(kb_chunks.id) AS count_1, max(kb_chunks.id) AS max_1 
+2026-12-17 12:35:38.383	2026-12-02 09:51:09 WARNING [app.services.rag_index] RAG 索引不可用：(sqlite3.OperationalError) no such table: kb_chunks
+2026-12-17 12:35:38.383	2026-12-02 09:51:09 INFO [httpx] HTTP Request: GET http://testserver/api/kb/search?q=%E9%92%A2%E7%AD%8B&kb_ids=3%2C4&limit=10 "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.383	2026-12-02 09:51:09 INFO [httpx] HTTP Request: GET http://testserver/api/kb/search?q=%E9%92%A2%E7%AD%8B&project_id=7 "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.383	2026-12-02 09:51:09 INFO [httpx] HTTP Request: GET http://testserver/api/kb/search?q=%E9%92%A2%E7%AD%8B "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.383	2026-12-02 09:51:09 INFO [httpx] HTTP Request: GET http://testserver/api/kb/search?q=x&offset=-1 "HTTP/1.1 422 Unprocessable Entity"
+2026-12-17 12:35:38.382	2026-12-02 09:51:09 INFO [httpx] HTTP Request: GET http://testserver/api/kb/search?q=x&limit=61 "HTTP/1.1 422 Unprocessable Entity"
+2026-12-17 12:35:38.382	2026-12-02 09:51:09 INFO [httpx] HTTP Request: GET http://testserver/api/kb/search?q=x&limit=0 "HTTP/1.1 422 Unprocessable Entity"
+2026-12-17 12:35:38.382	2026-12-02 09:51:09 INFO [httpx] HTTP Request: GET http://testserver/api/kb/search?q=x&kb_ids=%20%2C%20a%2C%20 "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.382	2026-12-02 09:50:26 INFO [app.services.model_config_service] 环境变量模式，无需初始化模型配置
+2026-12-17 12:35:38.382	2026-12-02 09:50:24 INFO [httpx] HTTP Request: GET http://testserver/uploads/t_up.xlsx?access_token=test "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.382	2026-12-02 09:50:24 INFO [httpx] HTTP Request: GET http://testserver/uploads/t_up.xlsx?foo=bar "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.382	2026-12-02 09:50:24 INFO [httpx] HTTP Request: GET http://testserver/uploads/t_up.xlsx "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.382	2026-12-02 09:50:24 INFO [httpx] HTTP Request: GET http://testserver/exports/ledger_p5_20261030.xlsx "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.382	2026-12-02 09:50:24 INFO [httpx] HTTP Request: GET http://testserver/exports/archives/7/arc.zip "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.382	2026-12-02 09:50:24 INFO [httpx] HTTP Request: GET http://testserver/exports/archives/7/arc.zip?access_token=test "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.382	2026-12-02 09:50:24 INFO [httpx] HTTP Request: GET http://testserver/uploads/..%2f..%2fapp%2fmain.py "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.382	2026-12-02 09:50:24 INFO [httpx] HTTP Request: GET http://testserver/exports/ledger_p5_20261030.xlsx "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.382	2026-12-02 09:50:24 INFO [httpx] HTTP Request: GET http://testserver/exports/archives/7/arc.zip "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.382	2026-12-02 09:50:24 INFO [httpx] HTTP Request: GET http://testserver/api/ledger/download/..%2f..%2fapp%2fmain.py "HTTP/1.1 404 Not Found"
+2026-12-17 12:35:38.382	2026-12-02 09:50:24 INFO [httpx] HTTP Request: GET http://testserver/api/ledger/download/ledger_p5_20261030.xlsx "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.382	2026-12-02 09:50:24 INFO [httpx] HTTP Request: GET http://testserver/api/ledger/download/%E7%9B%91%E7%90%86%E6%97%A5%E5%BF%97%E5%8F%B0%E8%B4%A6_20260101.xlsx "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.382	2026-12-02 09:50:24 INFO [httpx] HTTP Request: GET http://testserver/api/ledger/download/ledger_p9_20261030.xlsx "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.380	2026-12-02 09:50:24 INFO [httpx] HTTP Request: GET http://testserver/api/ledger/download/ledger_all_20261030.xlsx "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.380	2026-12-02 09:50:24 INFO [httpx] HTTP Request: GET http://testserver/exports/ledger_p5_20261030.xlsx?access_token=test "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.380	2026-12-02 09:50:24 INFO [httpx] HTTP Request: GET http://testserver/exports/ledger_p9_20261030.xlsx "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.380	2026-12-02 09:50:24 INFO [httpx] HTTP Request: GET http://testserver/exports/archives/7/arc.zip "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.380	2026-12-02 09:50:24 INFO [httpx] HTTP Request: GET http://testserver/exports/ledger_all_20261030.xlsx "HTTP/1.1 401 Unauthorized"
+2026-12-17 12:35:38.380	2026-12-02 09:50:24 WARNING [app.services.doc_quality] doc review timed out after 0.5s
+2026-12-17 12:35:38.380	2026-12-02 09:50:23 WARNING [app.services.doc_quality] doc review failed: RuntimeError
+2026-12-17 12:35:38.380	2026-12-02 09:50:17 INFO [app.services.model_config_service] 环境变量模式，无需初始化模型配置
+2026-12-17 12:35:38.380	2026-12-02 09:50:10 WARNING [asyncio] Executing <Task pending name='Task-853' coro=<CreateUserOptionalFieldsTests.test_update_can_clear_role_and_project() running at D:\rokid\rokid\cloud-backend\tests\test_create_user_optional_role_project.py:122> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.400 seconds
+2026-12-17 12:35:38.380	2026-12-02 09:50:06 WARNING [asyncio] Executing <Task pending name='Task-845' coro=<CreateUserOptionalFieldsTests.test_delete_user_without_role_or_project() running at D:\rokid\rokid\cloud-backend\tests\test_create_user_optional_role_project.py:142> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.421 seconds
+2026-12-17 12:35:38.380	2026-12-02 09:50:02 WARNING [asyncio] Executing <Task pending name='Task-837' coro=<CreateUserOptionalFieldsTests.test_create_without_role_or_project() running at D:\rokid\rokid\cloud-backend\tests\test_create_user_optional_role_project.py:77> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.457 seconds
+2026-12-17 12:35:38.380	2026-12-02 09:49:59 WARNING [asyncio] Executing <Task pending name='Task-829' coro=<CreateUserOptionalFieldsTests.test_create_with_two_char_chinese_name_as_username() running at D:\rokid\rokid\cloud-backend\tests\test_create_user_optional_role_project.py:93> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.408 seconds
+2026-12-17 12:35:38.380	2026-12-02 09:49:55 WARNING [asyncio] Executing <Task pending name='Task-821' coro=<CreateUserOptionalFieldsTests.test_create_with_project_but_no_role() running at D:\rokid\rokid\cloud-backend\tests\test_create_user_optional_role_project.py:106> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.417 seconds
+2026-12-17 12:35:38.379	2026-12-02 09:49:38 WARNING [asyncio] Executing <Task pending name='Task-747' coro=<BatchImportRollbackTests.test_second_row_still_processed_after_first_row_rollback() running at D:\rokid\rokid\cloud-backend\tests\test_batch_import_rollback.py:132> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.483 seconds
+2026-12-17 12:35:38.379	(Background on this error at: https://sqlalche.me/e/20/gkpj)
+2026-12-17 12:35:38.379	[SQL: INSERT]
+2026-12-17 12:35:38.379	2026-12-02 09:49:38 WARNING [app.routers.auth] 批量导入第 2 行失败：(builtins.Exception) duplicate key
+2026-12-17 12:35:38.379	2026-12-02 09:49:38 WARNING [asyncio] Executing <Task pending name='Task-747' coro=<BatchImportRollbackTests.test_second_row_still_processed_after_first_row_rollback() running at D:\rokid\rokid\cloud-backend\tests\test_batch_import_rollback.py:132> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.436 seconds
+2026-12-17 12:35:38.379	2026-12-02 09:49:34 WARNING [asyncio] Executing <Task pending name='Task-739' coro=<BatchImportRollbackTests.test_project_column_match_survives_earlier_rollback() running at D:\rokid\rokid\cloud-backend\tests\test_batch_import_rollback.py:157> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.421 seconds
+2026-12-17 12:35:38.379	(Background on this error at: https://sqlalche.me/e/20/gkpj)
+2026-12-17 12:35:38.379	[SQL: INSERT]
+2026-12-17 12:35:38.379	2026-12-02 09:49:34 WARNING [app.routers.auth] 批量导入第 2 行失败：(builtins.Exception) duplicate key
+2026-12-17 12:35:38.379	2026-12-02 09:49:34 WARNING [asyncio] Executing <Task pending name='Task-739' coro=<BatchImportRollbackTests.test_project_column_match_survives_earlier_rollback() running at D:\rokid\rokid\cloud-backend\tests\test_batch_import_rollback.py:157> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.395 seconds
+2026-12-17 12:35:38.379	2026-12-02 09:49:27 INFO [httpx] HTTP Request: GET https://testserver/health "HTTP/1.1 200 OK"
+2026-12-17 12:35:38.379	2026-12-02 09:49:27 WARNING [asyncio] Executing <Task pending name='starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro' coro=<BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro() running at C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\starlette\middleware\base.py:149> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[TaskGroup._spawn.<locals>.task_done() at C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\anyio\_backends\_asyncio.py:805] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\tasks.py:410> took 0.127 seconds
+2026-12-17 12:35:38.379	2026-12-02 09:49:27 INFO [app.services.quality_guard] [质量守护] 启动：每 60s 清扫超时任务；每日 18:00 待补汇总；每周 0 09:00 冒烟 13 项
+2026-12-17 12:35:38.378	2026-12-02 09:49:27 INFO [app.services.daily_diary_service] [文书队列] 守护启动：每日 00:10（东八区）入队前 1 天的个人日记与项目日志，随后逐个生成（DIARY_DOC_AUTO=True）
+2026-12-17 12:35:38.378	2026-12-02 09:49:27 INFO [app.services.period_report_service] [周期文书] 守护启动：每日 08:00（东八区，各项目可在设置中改时间点）自动生成前 1 天的监理日志，目标日为周日时补该周周报、为月末时补该月月报（DAILY_DOC_AUTO=True）
+2026-12-17 12:35:38.378	2026-12-02 09:49:27 WARNING [asyncio] Executing <Task pending name='Task-697' coro=<AppHealthTests.test_health_endpoint_with_application_lifespan() running at D:\rokid\rokid\cloud-backend\tests\test_app_health.py:24> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.199 seconds
+2026-12-17 12:35:38.378	2026-12-02 09:49:26 INFO [app.main] [RAG] 预热结果：{'embedding': False, 'tokenizer': True, 'chunks': 'failed: (sqlite3.OperationalError) no such table: kb_chunks\n[SQL: SELECT count(kb_chunks.id) AS count_1, max(kb_chunks.id) AS max_1 \nFROM kb_chunks]\n(Background on this error at: https://sqlalche.me/e/20/e3q8)'}
+2026-12-17 12:35:38.378	2026-12-02 09:49:24 WARNING [app.services.embedding] 嵌入模型不可用，检索将回退关键词模式：嵌入模型文件缺失：D:\rokid\rokid\cloud-backend\models\bge-small-zh-v1.5
+2026-12-17 12:35:38.378	(Background on this error at: https://sqlalche.me/e/20/e3q8)
+2026-12-17 12:35:38.378	[SQL: UPDATE agent_conversation_messages SET project_id = (SELECT users.project_id FROM users WHERE users.id = agent_conversation_messages.user_id) WHERE project_id IS NULL AND (SELECT users.project_id FROM users WHERE users.id = agent_conversation_messages.user_id) IS NOT NULL]
+2026-12-17 12:35:38.378	sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) no such table: agent_conversation_messages
+2026-12-17 12:35:38.378	    result = function()
+2026-12-17 12:35:38.378	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\aiosqlite\core.py", line 63, in _connection_worker_thread
+2026-12-17 12:35:38.378	           ^^^^^^^^^^^^
+2026-12-17 12:35:38.378	    return await future
+2026-12-17 12:35:38.378	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\aiosqlite\core.py", line 160, in _execute
+2026-12-17 12:35:38.378	           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.378	    return await self._conn._execute(fn, *args, **kwargs)
+2026-12-17 12:35:38.378	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\aiosqlite\cursor.py", line 32, in _execute
+2026-12-17 12:35:38.378	    await self._execute(self._cursor.execute, sql, parameters)
+2026-12-17 12:35:38.378	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\aiosqlite\cursor.py", line 40, in execute
+2026-12-17 12:35:38.378	            ^^^^^^^^^^^^
+2026-12-17 12:35:38.378	    value = await result
+2026-12-17 12:35:38.378	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\util\_concurrency_py3k.py", line 196, in greenlet_spawn
+2026-12-17 12:35:38.378	           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+2026-12-17 12:35:38.378	    return current.parent.switch(awaitable)  # type: ignore[no-any-return,attr-defined] # noqa: E501
+2026-12-17 12:35:38.378	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\util\_concurrency_py3k.py", line 132, in await_only
+2026-12-17 12:35:38.378	    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.378	    self.await_(_cursor.execute(operation, parameters))
+2026-12-17 12:35:38.378	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\dialects\sqlite\aiosqlite.py", line 129, in execute
+2026-12-17 12:35:38.378	    raise error
+2026-12-17 12:35:38.378	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\dialects\sqlite\aiosqlite.py", line 298, in _handle_exception
+2026-12-17 12:35:38.378	    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+2026-12-17 12:35:38.378	    self._adapt_connection._handle_exception(error)
+2026-12-17 12:35:38.378	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\dialects\sqlite\aiosqlite.py", line 147, in execute
+2026-12-17 12:35:38.378	    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.378	    cursor.execute(statement, parameters)
+2026-12-17 12:35:38.378	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\engine\default.py", line 941, in do_execute
+2026-12-17 12:35:38.378	    ^
+2026-12-17 12:35:38.378	    )
+2026-12-17 12:35:38.378	        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.378	        cursor, str_statement, effective_parameters, context
+2026-12-17 12:35:38.377	    ~~~~~~~~~~~~~~~~~~~~~~~^
+2026-12-17 12:35:38.377	    self.dialect.do_execute(
+2026-12-17 12:35:38.377	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\engine\base.py", line 1967, in _exec_single_context
+2026-12-17 12:35:38.377	    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+2026-12-17 12:35:38.377	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\engine\base.py", line 2355, in _handle_dbapi_exception
+2026-12-17 12:35:38.377	    ^
+2026-12-17 12:35:38.377	    )
+2026-12-17 12:35:38.377	        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.377	        e, str_statement, effective_parameters, cursor, context
+2026-12-17 12:35:38.377	    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+2026-12-17 12:35:38.377	    self._handle_dbapi_exception(
+2026-12-17 12:35:38.377	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\engine\base.py", line 1986, in _exec_single_context
+2026-12-17 12:35:38.377	    ^
+2026-12-17 12:35:38.377	    )
+2026-12-17 12:35:38.377	        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.377	        dialect, context, statement, parameters
+2026-12-17 12:35:38.377	           ~~~~~~~~~~~~~~~~~~~~~~~~~^
+2026-12-17 12:35:38.377	    return self._exec_single_context(
+2026-12-17 12:35:38.377	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\engine\base.py", line 1846, in _execute_context
+2026-12-17 12:35:38.377	    )
+2026-12-17 12:35:38.377	        cache_hit=cache_hit,
+2026-12-17 12:35:38.377	    ...<8 lines>...
+2026-12-17 12:35:38.377	        dialect,
+2026-12-17 12:35:38.377	    ret = self._execute_context(
+2026-12-17 12:35:38.377	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\engine\base.py", line 1640, in _execute_clauseelement
+2026-12-17 12:35:38.377	    ^
+2026-12-17 12:35:38.377	    )
+2026-12-17 12:35:38.377	        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.377	        self, distilled_params, execution_options
+2026-12-17 12:35:38.377	           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+2026-12-17 12:35:38.377	    return connection._execute_clauseelement(
+2026-12-17 12:35:38.377	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\sql\elements.py", line 515, in _execute_on_connection
+2026-12-17 12:35:38.377	    )
+2026-12-17 12:35:38.377	        execution_options or NO_OPTIONS,
+2026-12-17 12:35:38.377	        distilled_parameters,
+2026-12-17 12:35:38.377	        self,
+2026-12-17 12:35:38.377	    return meth(
+2026-12-17 12:35:38.377	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\engine\base.py", line 1418, in execute
+2026-12-17 12:35:38.377	    result = context.throw(*sys.exc_info())
+2026-12-17 12:35:38.377	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\util\_concurrency_py3k.py", line 201, in greenlet_spawn
+2026-12-17 12:35:38.377	    ^
+2026-12-17 12:35:38.377	    )
+2026-12-17 12:35:38.377	    ...<5 lines>...
+2026-12-17 12:35:38.377	             ^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.377	    result = await greenlet_spawn(
+2026-12-17 12:35:38.377	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\ext\asyncio\engine.py", line 657, in execute
+2026-12-17 12:35:38.377	    await conn.execute(text(statement))
+2026-12-17 12:35:38.377	  File "D:\rokid\rokid\cloud-backend\app\db.py", line 237, in backfill_agent_project_columns
+2026-12-17 12:35:38.377	Traceback (most recent call last):
+2026-12-17 12:35:38.377	
+2026-12-17 12:35:38.377	The above exception was the direct cause of the following exception:
+2026-12-17 12:35:38.377	
+2026-12-17 12:35:38.377	sqlite3.OperationalError: no such table: agent_conversation_messages
+2026-12-17 12:35:38.377	    result = function()
+2026-12-17 12:35:38.377	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\aiosqlite\core.py", line 63, in _connection_worker_thread
+2026-12-17 12:35:38.377	           ^^^^^^^^^^^^
+2026-12-17 12:35:38.377	    return await future
+2026-12-17 12:35:38.377	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\aiosqlite\core.py", line 160, in _execute
+2026-12-17 12:35:38.377	           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.377	    return await self._conn._execute(fn, *args, **kwargs)
+2026-12-17 12:35:38.377	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\aiosqlite\cursor.py", line 32, in _execute
+2026-12-17 12:35:38.377	    await self._execute(self._cursor.execute, sql, parameters)
+2026-12-17 12:35:38.377	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\aiosqlite\cursor.py", line 40, in execute
+2026-12-17 12:35:38.377	            ^^^^^^^^^^^^
+2026-12-17 12:35:38.377	    value = await result
+2026-12-17 12:35:38.377	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\util\_concurrency_py3k.py", line 196, in greenlet_spawn
+2026-12-17 12:35:38.377	           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+2026-12-17 12:35:38.377	    return current.parent.switch(awaitable)  # type: ignore[no-any-return,attr-defined] # noqa: E501
+2026-12-17 12:35:38.377	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\util\_concurrency_py3k.py", line 132, in await_only
+2026-12-17 12:35:38.377	    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.377	    self.await_(_cursor.execute(operation, parameters))
+2026-12-17 12:35:38.377	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\dialects\sqlite\aiosqlite.py", line 129, in execute
+2026-12-17 12:35:38.376	    raise error
+2026-12-17 12:35:38.376	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\dialects\sqlite\aiosqlite.py", line 298, in _handle_exception
+2026-12-17 12:35:38.376	    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+2026-12-17 12:35:38.376	    self._adapt_connection._handle_exception(error)
+2026-12-17 12:35:38.376	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\dialects\sqlite\aiosqlite.py", line 147, in execute
+2026-12-17 12:35:38.376	    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.376	    cursor.execute(statement, parameters)
+2026-12-17 12:35:38.376	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\engine\default.py", line 941, in do_execute
+2026-12-17 12:35:38.376	    ^
+2026-12-17 12:35:38.376	    )
+2026-12-17 12:35:38.376	        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.376	        cursor, str_statement, effective_parameters, context
+2026-12-17 12:35:38.376	    ~~~~~~~~~~~~~~~~~~~~~~~^
+2026-12-17 12:35:38.376	    self.dialect.do_execute(
+2026-12-17 12:35:38.376	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\engine\base.py", line 1967, in _exec_single_context
+2026-12-17 12:35:38.376	Traceback (most recent call last):
+2026-12-17 12:35:38.376	2026-12-02 09:49:23 WARNING [app.db] agent 记忆 project_id 回填跳过（表未建或无写权限）；请在部署时执行 migrations/2026-11-09_agent_memory_scope.sql
+2026-12-17 12:35:38.376	2026-12-02 09:49:23 WARNING [asyncio] Executing <Task pending name='Task-697' coro=<AppHealthTests.test_health_endpoint_with_application_lifespan() running at D:\rokid\rokid\cloud-backend\tests\test_app_health.py:18> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py:181] created at D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\runners.py:100> took 0.261 seconds
+2026-12-17 12:35:38.376	(Background on this error at: https://sqlalche.me/e/20/e3q8)
+2026-12-17 12:35:38.376	sqlalchemy.exc.OperationalError: (pymysql.err.OperationalError) (2003, "Can't connect to MySQL server on 'mariadb'")
+2026-12-17 12:35:38.376	    ) from e
+2026-12-17 12:35:38.376	    ...<2 lines>...
+2026-12-17 12:35:38.376	    raise OperationalError(
+2026-12-17 12:35:38.376	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\aiomysql\connection.py", line 563, in _connect
+2026-12-17 12:35:38.376	    await conn._connect()
+2026-12-17 12:35:38.376	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\aiomysql\connection.py", line 74, in _connect
+2026-12-17 12:35:38.376	            ^^^^^^^^^^^^
+2026-12-17 12:35:38.376	    value = await result
+2026-12-17 12:35:38.376	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\util\_concurrency_py3k.py", line 196, in greenlet_spawn
+2026-12-17 12:35:38.376	           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+2026-12-17 12:35:38.376	    return current.parent.switch(awaitable)  # type: ignore[no-any-return,attr-defined] # noqa: E501
+2026-12-17 12:35:38.376	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\util\_concurrency_py3k.py", line 132, in await_only
+2026-12-17 12:35:38.376	    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.376	    await_only(creator_fn(*arg, **kw)),
+2026-12-17 12:35:38.376	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\dialects\mysql\aiomysql.py", line 268, in connect
+2026-12-17 12:35:38.376	           ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.376	    return self.loaded_dbapi.connect(*cargs, **cparams)
+2026-12-17 12:35:38.376	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\engine\default.py", line 621, in connect
+2026-12-17 12:35:38.376	           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.376	    return dialect.connect(*cargs, **cparams)
+2026-12-17 12:35:38.376	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\engine\create.py", line 643, in connect
+2026-12-17 12:35:38.376	                                         ~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-17 12:35:38.376	    self.dbapi_connection = connection = pool._invoke_creator(self)
+2026-12-17 12:35:38.376	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\pool\base.py", line 896, in __connect
+2026-12-17 12:35:38.376	    raise exc_value.with_traceback(exc_tb)
+2026-12-17 12:35:38.376	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+2026-12-17 12:35:38.376	         ~~~~~~~~~~~~~~~~~^^
+2026-12-17 12:35:38.376	    with util.safe_reraise():
+2026-12-17 12:35:38.376	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\pool\base.py", line 900, in __connect
+2026-12-17 12:35:38.376	    ~~~~~~~~~~~~~~^^
+2026-12-17 12:35:38.376	    self.__connect()
+2026-12-17 12:35:38.375	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\pool\base.py", line 674, in __init__
+2026-12-17 12:35:38.375	    return _ConnectionRecord(self)
+2026-12-17 12:35:38.375	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\pool\base.py", line 390, in _create_connection
+2026-12-17 12:35:38.375	           ~~~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-17 12:35:38.375	    return self._create_connection()
+2026-12-17 12:35:38.375	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\pool\impl.py", line 177, in _do_get
+2026-12-17 12:35:38.375	    raise exc_value.with_traceback(exc_tb)
+2026-12-17 12:35:38.375	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+2026-12-17 12:35:38.375	         ~~~~~~~~~~~~~~~~~^^
+2026-12-17 12:35:38.375	    with util.safe_reraise():
+2026-12-17 12:35:38.375	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\pool\impl.py", line 179, in _do_get
+2026-12-17 12:35:38.375	    rec = pool._do_get()
+2026-12-17 12:35:38.375	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\pool\base.py", line 712, in checkout
+2026-12-17 12:35:38.375	    fairy = _ConnectionRecord.checkout(pool)
+2026-12-17 12:35:38.375	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\pool\base.py", line 1263, in _checkout
+2026-12-17 12:35:38.375	           ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-17 12:35:38.375	    return _ConnectionFairy._checkout(self)
+2026-12-17 12:35:38.375	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\pool\base.py", line 449, in connect
+2026-12-17 12:35:38.375	           ~~~~~~~~~~~~~~~~~^^
+2026-12-17 12:35:38.375	    return self.pool.connect()
+2026-12-17 12:35:38.375	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\engine\base.py", line 3302, in raw_connection
+2026-12-17 12:35:38.375	                             ~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-17 12:35:38.375	    self._dbapi_connection = engine.raw_connection()
+2026-12-17 12:35:38.375	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\engine\base.py", line 146, in __init__
+2026-12-17 12:35:38.375	    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+2026-12-17 12:35:38.375	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\engine\base.py", line 2442, in _handle_dbapi_exception_noconnection
+2026-12-17 12:35:38.375	    ^
+2026-12-17 12:35:38.375	    )
+2026-12-17 12:35:38.375	        ^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.375	        err, dialect, engine
+2026-12-17 12:35:38.375	    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+2026-12-17 12:35:38.375	    Connection._handle_dbapi_exception_noconnection(
+2026-12-17 12:35:38.375	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\engine\base.py", line 148, in __init__
+2026-12-17 12:35:38.375	           ~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-17 12:35:38.375	    return self._connection_cls(self)
+2026-12-17 12:35:38.375	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\engine\base.py", line 3278, in connect
+2026-12-17 12:35:38.375	    result = context.throw(*sys.exc_info())
+2026-12-17 12:35:38.375	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\util\_concurrency_py3k.py", line 201, in greenlet_spawn
+2026-12-17 12:35:38.375	    await greenlet_spawn(self.sync_engine.connect)
+2026-12-17 12:35:38.375	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\ext\asyncio\engine.py", line 273, in start
+2026-12-17 12:35:38.375	           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.375	    return await self.start(is_ctxmanager=True)
+2026-12-17 12:35:38.375	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\ext\asyncio\base.py", line 121, in __aenter__
+2026-12-17 12:35:38.375	               ^^^^
+2026-12-17 12:35:38.375	    async with conn:
+2026-12-17 12:35:38.375	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\ext\asyncio\engine.py", line 1063, in begin
+2026-12-17 12:35:38.375	           ^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.375	    return await anext(self.gen)
+2026-12-17 12:35:38.375	  File "D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\contextlib.py", line 214, in __aenter__
+2026-12-17 12:35:38.375	               ~~~~~~~~~~~~^^
+2026-12-17 12:35:38.375	    async with engine.begin() as conn:
+2026-12-17 12:35:38.375	  File "D:\rokid\rokid\cloud-backend\app\db.py", line 188, in ensure_agent_history_schema
+2026-12-17 12:35:38.375	Traceback (most recent call last):
+2026-12-17 12:35:38.375	
+2026-12-17 12:35:38.375	The above exception was the direct cause of the following exception:
+2026-12-17 12:35:38.375	
+2026-12-17 12:35:38.375	pymysql.err.OperationalError: (2003, "Can't connect to MySQL server on 'mariadb'")
+2026-12-17 12:35:38.375	    ) from e
+2026-12-17 12:35:38.375	    ...<2 lines>...
+2026-12-17 12:35:38.375	    raise OperationalError(
+2026-12-17 12:35:38.375	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\aiomysql\connection.py", line 563, in _connect
+2026-12-17 12:35:38.375	    await conn._connect()
+2026-12-17 12:35:38.375	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\aiomysql\connection.py", line 74, in _connect
+2026-12-17 12:35:38.375	            ^^^^^^^^^^^^
+2026-12-17 12:35:38.374	    value = await result
+2026-12-17 12:35:38.374	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\util\_concurrency_py3k.py", line 196, in greenlet_spawn
+2026-12-17 12:35:38.374	           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+2026-12-17 12:35:38.374	    return current.parent.switch(awaitable)  # type: ignore[no-any-return,attr-defined] # noqa: E501
+2026-12-17 12:35:38.374	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\util\_concurrency_py3k.py", line 132, in await_only
+2026-12-17 12:35:38.374	    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.374	    await_only(creator_fn(*arg, **kw)),
+2026-12-17 12:35:38.374	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\dialects\mysql\aiomysql.py", line 268, in connect
+2026-12-17 12:35:38.374	           ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.374	    return self.loaded_dbapi.connect(*cargs, **cparams)
+2026-12-17 12:35:38.374	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\engine\default.py", line 621, in connect
+2026-12-17 12:35:38.374	           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.374	    return dialect.connect(*cargs, **cparams)
+2026-12-17 12:35:38.374	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\engine\create.py", line 643, in connect
+2026-12-17 12:35:38.374	                                         ~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-17 12:35:38.374	    self.dbapi_connection = connection = pool._invoke_creator(self)
+2026-12-17 12:35:38.374	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\pool\base.py", line 896, in __connect
+2026-12-17 12:35:38.374	    raise exc_value.with_traceback(exc_tb)
+2026-12-17 12:35:38.374	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+2026-12-17 12:35:38.374	         ~~~~~~~~~~~~~~~~~^^
+2026-12-17 12:35:38.374	    with util.safe_reraise():
+2026-12-17 12:35:38.374	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\pool\base.py", line 900, in __connect
+2026-12-17 12:35:38.374	    ~~~~~~~~~~~~~~^^
+2026-12-17 12:35:38.374	    self.__connect()
+2026-12-17 12:35:38.374	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\pool\base.py", line 674, in __init__
+2026-12-17 12:35:38.374	    return _ConnectionRecord(self)
+2026-12-17 12:35:38.374	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\pool\base.py", line 390, in _create_connection
+2026-12-17 12:35:38.374	           ~~~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-17 12:35:38.374	    return self._create_connection()
+2026-12-17 12:35:38.374	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\pool\impl.py", line 177, in _do_get
+2026-12-17 12:35:38.374	    raise exc_value.with_traceback(exc_tb)
+2026-12-17 12:35:38.374	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\util\langhelpers.py", line 146, in __exit__
+2026-12-17 12:35:38.374	         ~~~~~~~~~~~~~~~~~^^
+2026-12-17 12:35:38.374	    with util.safe_reraise():
+2026-12-17 12:35:38.374	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\pool\impl.py", line 179, in _do_get
+2026-12-17 12:35:38.374	    rec = pool._do_get()
+2026-12-17 12:35:38.374	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\pool\base.py", line 712, in checkout
+2026-12-17 12:35:38.374	    fairy = _ConnectionRecord.checkout(pool)
+2026-12-17 12:35:38.374	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\pool\base.py", line 1263, in _checkout
+2026-12-17 12:35:38.374	           ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-17 12:35:38.374	    return _ConnectionFairy._checkout(self)
+2026-12-17 12:35:38.374	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\pool\base.py", line 449, in connect
+2026-12-17 12:35:38.374	           ~~~~~~~~~~~~~~~~~^^
+2026-12-17 12:35:38.374	    return self.pool.connect()
+2026-12-17 12:35:38.374	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\engine\base.py", line 3302, in raw_connection
+2026-12-17 12:35:38.374	                             ~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-17 12:35:38.374	    self._dbapi_connection = engine.raw_connection()
+2026-12-17 12:35:38.374	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\engine\base.py", line 146, in __init__
+2026-12-17 12:35:38.374	Traceback (most recent call last):
+2026-12-17 12:35:38.374	
+2026-12-17 12:35:38.374	The above exception was the direct cause of the following exception:
+2026-12-17 12:35:38.374	
+2026-12-17 12:35:38.374	socket.gaierror: [Errno 11001] getaddrinfo failed
+2026-12-17 12:35:38.374	               ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.374	    for res in _socket.getaddrinfo(host, port, family, type, proto, flags):
+2026-12-17 12:35:38.374	  File "D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\socket.py", line 977, in getaddrinfo
+2026-12-17 12:35:38.374	    addrinfo = socket.getaddrinfo(host, port, family, type, proto, flags)
+2026-12-17 12:35:38.374	  File "D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py", line 922, in _getaddrinfo_debug
+2026-12-17 12:35:38.373	    result = self.fn(*self.args, **self.kwargs)
+2026-12-17 12:35:38.373	  File "D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\concurrent\futures\thread.py", line 59, in run
+2026-12-17 12:35:38.373	        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.373	        None, getaddr_func, host, port, family, type, proto, flags)
+2026-12-17 12:35:38.373	           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.373	    return await self.run_in_executor(
+2026-12-17 12:35:38.373	  File "D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py", line 939, in getaddrinfo
+2026-12-17 12:35:38.373	                                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.373	                                  proto=proto, flags=flags)
+2026-12-17 12:35:38.373	           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.373	    return await loop.getaddrinfo(host, port, family=family, type=type,
+2026-12-17 12:35:38.373	  File "D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py", line 1508, in _ensure_resolved
+2026-12-17 12:35:38.373	        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.373	        type=socket.SOCK_STREAM, proto=proto, flags=flags, loop=self)
+2026-12-17 12:35:38.373	        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.373	        (host, port), family=family,
+2026-12-17 12:35:38.373	            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.373	    infos = await self._ensure_resolved(
+2026-12-17 12:35:38.373	  File "D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\base_events.py", line 1122, in create_connection
+2026-12-17 12:35:38.373	        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.373	        lambda: protocol, host, port, **kwds)
+2026-12-17 12:35:38.373	                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.373	    transport, _ = await loop.create_connection(
+2026-12-17 12:35:38.373	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\aiomysql\connection.py", line 87, in _open_connection
+2026-12-17 12:35:38.373	           ^^^^^^^^^
+2026-12-17 12:35:38.373	    return await fut
+2026-12-17 12:35:38.373	  File "D:\Miniconda3-latest-Windows-x86_64\anaconda\Lib\asyncio\tasks.py", line 507, in wait_for
+2026-12-17 12:35:38.373	            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.373	            timeout=self.connect_timeout)
+2026-12-17 12:35:38.373	    ...<4 lines>...
+2026-12-17 12:35:38.373	                                 ^^^^^^^
+2026-12-17 12:35:38.373	    self._reader, self._writer = await \
+2026-12-17 12:35:38.373	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\aiomysql\connection.py", line 527, in _connect
+2026-12-17 12:35:38.373	Traceback (most recent call last):
+2026-12-17 12:35:38.373	2026-12-02 09:49:23 ERROR [app.db] Agent 运行态表不可用；请使用 migrations 中的 SQL 以 schema-owner 账号初始化
+2026-12-17 12:35:38.373	2026-12-02 09:49:20 INFO [app.routers.agent] 对话写入授权：记录 #155 已落已确认内容，仍待补 ['验收类型']
+2026-12-17 12:35:38.373	2026-12-02 09:49:20 INFO [app.routers.agent] 对话写入授权：已更新记录 #155，字段=['acceptance_type', 'acceptance_content', 'self_check_conclusion', 'supervision_conclusion']
+2026-12-17 12:35:38.373	2026-12-02 09:49:20 INFO [app.routers.agent] 对话写入授权：已更新记录 #155，字段=['acceptance_content', 'self_check_conclusion', 'supervision_conclusion']
+2026-12-17 12:35:38.373	2026-12-02 09:49:20 INFO [app.routers.agent] 对话写入授权：已更新记录 #155，字段=['acceptance_content', 'self_check_conclusion', 'supervision_conclusion']
+2026-12-17 12:35:38.373	2026-12-02 09:49:20 INFO [app.routers.agent] 对话写入授权：已更新记录 #155，字段=['acceptance_content', 'self_check_conclusion', 'supervision_conclusion']
+2026-12-17 12:35:38.373	2026-12-02 09:49:20 INFO [app.routers.agent] 对话写入授权：已更新记录 #155，字段=['acceptance_content', 'self_check_conclusion', 'supervision_conclusion']
+2026-12-17 12:35:38.373	2026-12-02 09:49:20 INFO [app.routers.agent] 对话写入授权：记录 #126 已落已确认内容，仍待补 ['验收类型', '施工单位自检结论']
+2026-12-17 12:35:38.373	2026-12-02 09:49:20 INFO [app.routers.agent] 对话写入授权：记录 #126 已落已确认内容，仍待补 ['验收类型', '施工单位自检结论', '监理验收结论']
+2026-12-17 12:35:38.373	2026-12-02 09:49:20 INFO [app.routers.agent] 对话写入授权：记录 #126 已落已确认内容，仍待补 ['验收类型']
+2026-12-17 12:35:38.373	2026-12-02 09:49:20 INFO [app.services.agent_tools] [多图分组调试] 工具层入口: has_pending_split=False pending_groups=0 args.record_type=验收 images=0 is_confirm=True
+2026-12-17 12:35:38.373	2026-12-02 09:49:20 INFO [app.services.agent_tools] [多图分组调试] 工具层入口: has_pending_split=False pending_groups=0 args.record_type=验收 images=0 is_confirm=True
+2026-12-17 12:35:38.372	2026-12-02 09:49:20 INFO [app.services.agent_tools] [多图分组调试] 工具层入口: has_pending_split=False pending_groups=0 args.record_type=验收 images=0 is_confirm=True
+2026-12-17 12:35:38.372	2026-12-02 09:49:19 INFO [app.services.agent_tools] [多图分组调试] 首次分组写入 _agent_pending_split: 2 groups, args has key after write=True
+2026-12-17 12:35:38.372	2026-12-02 09:49:19 INFO [app.services.agent_tools] [多图分组调试] 工具层入口: has_pending_split=False pending_groups=0 args.record_type=None images=2 is_confirm=False
+2026-12-17 12:35:38.372	2026-12-02 09:49:19 INFO [app.services.agent_tools] [多图分组调试] 首次分组写入 _agent_pending_split: 2 groups, args has key after write=True
+2026-12-17 12:35:38.372	2026-12-02 09:49:19 INFO [app.services.agent_tools] [多图分组调试] 工具层入口: has_pending_split=False pending_groups=0 args.record_type=待定 images=2 is_confirm=False
+2026-12-17 12:35:38.372	2026-12-02 09:49:19 INFO [app.services.agent_tools] [多图分组调试] 工具层入口: has_pending_split=False pending_groups=0 args.record_type=None images=1 is_confirm=True
+2026-12-17 12:35:38.372	2026-12-02 09:49:19 INFO [app.services.agent_tools] [多图分组调试] 工具层入口: has_pending_split=False pending_groups=0 args.record_type=None images=0 is_confirm=True
+2026-12-17 12:35:38.372	2026-12-02 09:49:19 INFO [app.services.agent_tools] [多图分组调试] 工具层入口: has_pending_split=False pending_groups=0 args.record_type=巡视 images=0 is_confirm=True
+2026-12-17 12:35:38.372	2026-12-02 09:49:19 INFO [app.services.agent_tools] [多图分组调试] 工具层入口: has_pending_split=False pending_groups=0 args.record_type=巡视 images=0 is_confirm=True
+2026-12-17 12:35:38.372	2026-12-02 09:49:19 INFO [app.services.agent_tools] [多图分组调试] 工具层入口: has_pending_split=False pending_groups=0 args.record_type=待定 images=0 is_confirm=True
+2026-12-17 12:35:38.372	2026-12-02 09:49:19 INFO [app.services.agent_tools] [多图分组调试] 工具层入口: has_pending_split=False pending_groups=0 args.record_type=待定 images=0 is_confirm=True
+2026-12-17 12:35:38.372	2026-12-02 09:49:19 INFO [app.services.agent_tools] [多图分组调试] 工具层入口: has_pending_split=False pending_groups=0 args.record_type=None images=0 is_confirm=True
+2026-12-17 12:35:38.372	2026-12-02 09:49:19 INFO [app.services.agent_tools] [多图分组调试] 工具层入口: has_pending_split=False pending_groups=0 args.record_type=待定 images=0 is_confirm=True
+2026-12-17 12:35:38.372	2026-12-02 09:49:18 WARNING [app.services.agent_task_registry] agent task create failed (table missing?): RuntimeError
+2026-12-17 12:35:38.372	2026-12-02 09:49:16 WARNING [app.services.agent_scope] agent scope: 用户 8 不是项目 1 的有效成员，降级为无项目上下文
+2026-12-17 12:35:38.372	RuntimeError: trace database unavailable
+2026-12-17 12:35:38.372	    raise RuntimeError("trace database unavailable")
+2026-12-17 12:35:38.371	  File "D:\rokid\rokid\cloud-backend\tests\test_agent_runtime.py", line 154, in broken_session_factory
+2026-12-17 12:35:38.371	               ~~~~~~~~~~~~~^^
+2026-12-17 12:35:38.371	    async with self._factory() as db:
+2026-12-17 12:35:38.371	  File "D:\rokid\rokid\cloud-backend\app\services\agent_runtime.py", line 57, in run
+2026-12-17 12:35:38.371	    await session.run(_body)
+2026-12-17 12:35:38.371	  File "D:\rokid\rokid\cloud-backend\app\services\agent_runtime.py", line 413, in start_request
+2026-12-17 12:35:38.371	Traceback (most recent call last):
+2026-12-17 12:35:38.371	2026-12-02 09:49:14 ERROR [app.services.agent_runtime] 请求追踪意外失败，业务请求继续执行
+2026-12-17 12:35:38.371	2026-12-02 09:49:13 WARNING [app.routers.agent] 请求计划器不可用: ModelGatewayError
+2026-12-17 12:35:38.371	(Background on this error at: https://sqlalche.me/e/20/gkpj)
+2026-12-17 12:35:38.371	[SQL: insert]
+2026-12-17 12:35:38.371	sqlalchemy.exc.IntegrityError: (builtins.RuntimeError) unique session index
+2026-12-17 12:35:38.371	    raise IntegrityError("insert", {}, RuntimeError("unique session index"))
+2026-12-17 12:35:38.371	  File "D:\rokid\rokid\cloud-backend\tests\test_agent_review_plan_api.py", line 80, in commit
+2026-12-17 12:35:38.371	    await db.commit()
+2026-12-17 12:35:38.371	  File "D:\rokid\rokid\cloud-backend\app\services\agent_tools.py", line 4053, in record_conversation_message
+2026-12-17 12:35:38.371	    )
+2026-12-17 12:35:38.371	    ...<4 lines>...
+2026-12-17 12:35:38.371	    await agent_tools.record_conversation_message(
+2026-12-17 12:35:38.371	  File "D:\rokid\rokid\cloud-backend\app\routers\agent.py", line 4172, in create_review_plan
+2026-12-17 12:35:38.371	Traceback (most recent call last):
+2026-12-17 12:35:38.371	2026-12-02 09:49:13 WARNING [app.routers.agent] persist review-plan user turn failed
+2026-12-17 12:35:38.370	2026-12-02 09:49:13 WARNING [app.services.agent_scope] agent scope: 用户 4 不是项目 7 的有效成员，降级为无项目上下文
+2026-12-17 12:35:38.370	AttributeError: 'types.SimpleNamespace' object has no attribute 'messages_json'
+2026-12-17 12:35:38.370	                         ^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.370	    history = json.loads(row.messages_json or "[]") if row else []
+2026-12-17 12:35:38.370	  File "D:\rokid\rokid\cloud-backend\app\services\agent_tools.py", line 4029, in record_conversation_message
+2026-12-17 12:35:38.370	    )
+2026-12-17 12:35:38.370	    ...<4 lines>...
+2026-12-17 12:35:38.370	    await agent_tools.record_conversation_message(
+2026-12-17 12:35:38.370	  File "D:\rokid\rokid\cloud-backend\app\routers\agent.py", line 4172, in create_review_plan
+2026-12-17 12:35:38.370	Traceback (most recent call last):
+2026-12-17 12:35:38.370	2026-12-02 09:49:13 WARNING [app.routers.agent] persist review-plan user turn failed
+2026-12-17 12:35:38.370	2026-12-02 09:49:13 WARNING [app.services.agent_scope] agent scope: 用户 4 不是项目 7 的有效成员，降级为无项目上下文
+2026-12-17 12:35:38.370	2026-12-02 09:49:13 INFO [app.services.agent_tools] [多图分组调试] 工具层入口: has_pending_split=False pending_groups=0 args.record_type=平行检验 images=0 is_confirm=True
+2026-12-17 12:35:38.370	2026-12-02 09:49:13 INFO [app.services.agent_tools] [多图分组调试] 工具层入口: has_pending_split=False pending_groups=0 args.record_type=平行检验 images=0 is_confirm=True
+2026-12-17 12:35:38.370	2026-12-02 09:49:13 INFO [app.services.agent_tools] [多图分组调试] 工具层入口: has_pending_split=False pending_groups=0 args.record_type=巡视 images=0 is_confirm=True
+2026-12-17 12:35:38.370	2026-12-02 09:49:13 INFO [app.services.agent_tools] [多图分组调试] 工具层入口: has_pending_split=False pending_groups=0 args.record_type=巡视 images=0 is_confirm=True
+2026-12-17 12:35:38.370	2026-12-02 09:49:13 INFO [app.services.agent_tools] [多图分组调试] 工具层入口: has_pending_split=False pending_groups=0 args.record_type=巡视 images=0 is_confirm=True
+2026-12-17 12:35:38.370	2026-12-02 09:49:13 INFO [app.services.agent_tools] [多图分组调试] 工具层入口: has_pending_split=False pending_groups=0 args.record_type=见证 images=0 is_confirm=True
+2026-12-17 12:35:38.370	(Background on this error at: https://sqlalche.me/e/20/e3q8)
+2026-12-17 12:35:38.370	[parameters: (10, 12)]
+2026-12-17 12:35:38.370	WHERE users.id IN (?, ?)]
+2026-12-17 12:35:38.370	FROM users 
+2026-12-17 12:35:38.370	[SQL: SELECT users.id, users.username, users.password_hash, users.real_name, users.phone, users.company_name, users.invite_code, users.org_id, users.org_role, users.audit_status, users.approved_by, users.approved_at, users.reject_reason, users.platform_user_id, users.szjt_user_code, users.role, users.supervisor_level, users.project_id, users.is_active, users.must_change_password, users.temp_password, users.id_card, users.certificate_type, users.certificate_no, users.gender, users.email, users.avatar_url, users.remark, users.created_at, users.updated_at 
+2026-12-17 12:35:38.370	sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) no such table: users
+2026-12-17 12:35:38.370	    result = function()
+2026-12-17 12:35:38.370	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\aiosqlite\core.py", line 63, in _connection_worker_thread
+2026-12-17 12:35:38.370	           ^^^^^^^^^^^^
+2026-12-17 12:35:38.370	    return await future
+2026-12-17 12:35:38.370	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\aiosqlite\core.py", line 160, in _execute
+2026-12-17 12:35:38.370	           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.370	    return await self._conn._execute(fn, *args, **kwargs)
+2026-12-17 12:35:38.370	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\aiosqlite\cursor.py", line 32, in _execute
+2026-12-17 12:35:38.370	    await self._execute(self._cursor.execute, sql, parameters)
+2026-12-17 12:35:38.370	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\aiosqlite\cursor.py", line 40, in execute
+2026-12-17 12:35:38.370	            ^^^^^^^^^^^^
+2026-12-17 12:35:38.370	    value = await result
+2026-12-17 12:35:38.370	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\util\_concurrency_py3k.py", line 196, in greenlet_spawn
+2026-12-17 12:35:38.370	           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+2026-12-17 12:35:38.370	    return current.parent.switch(awaitable)  # type: ignore[no-any-return,attr-defined] # noqa: E501
+2026-12-17 12:35:38.370	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\util\_concurrency_py3k.py", line 132, in await_only
+2026-12-17 12:35:38.370	    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.370	    self.await_(_cursor.execute(operation, parameters))
+2026-12-17 12:35:38.369	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\dialects\sqlite\aiosqlite.py", line 129, in execute
+2026-12-17 12:35:38.369	    raise error
+2026-12-17 12:35:38.369	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\dialects\sqlite\aiosqlite.py", line 298, in _handle_exception
+2026-12-17 12:35:38.369	    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+2026-12-17 12:35:38.369	    self._adapt_connection._handle_exception(error)
+2026-12-17 12:35:38.369	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\dialects\sqlite\aiosqlite.py", line 147, in execute
+2026-12-17 12:35:38.369	    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.369	    cursor.execute(statement, parameters)
+2026-12-17 12:35:38.369	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\engine\default.py", line 941, in do_execute
+2026-12-17 12:35:38.369	    ^
+2026-12-17 12:35:38.369	    )
+2026-12-17 12:35:38.369	        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.369	        cursor, str_statement, effective_parameters, context
+2026-12-17 12:35:38.369	    ~~~~~~~~~~~~~~~~~~~~~~~^
+2026-12-17 12:35:38.369	    self.dialect.do_execute(
+2026-12-17 12:35:38.369	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\engine\base.py", line 1967, in _exec_single_context
+2026-12-17 12:35:38.369	    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+2026-12-17 12:35:38.369	  File "C:\Users\CSM\AppData\Roaming\Python\Python313\site-packages\sqlalchemy\engine\base.py", line 2355, in _handle_dbapi_exception
+2026-12-17 12:35:38.369	    ^
+2026-12-17 12:35:38.369	    )
+2026-12-17 12:35:38.369	        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-17 12:35:38.369	        e, str_statement, effective_parameters, cursor, context

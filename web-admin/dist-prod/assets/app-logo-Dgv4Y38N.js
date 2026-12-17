@@ -1,0 +1,1 @@
+var e=`/app-logo.png`;export{e as t};

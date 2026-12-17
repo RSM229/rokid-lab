@@ -1,0 +1,1 @@
+pod "backend-5f7c99b98f-82nwd" deleted from rokid-lab namespace

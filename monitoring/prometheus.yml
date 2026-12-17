@@ -1,0 +1,25 @@
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - alertmanager:9093
+
+scrape_configs:
+  # lab 单副本：backend 服务名即 DNS 名（compose 内置 DNS）
+  - job_name: gdjl-backend
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - backend:8000
+
+  - job_name: node
+    static_configs:
+      - targets:
+          - node-exporter:9100

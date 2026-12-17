@@ -1,0 +1,1 @@
+pod "mysql-0" deleted from rokid-lab namespace

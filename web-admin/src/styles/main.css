@@ -1,0 +1,31 @@
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background-color: #f5f7fa;
+}
+
+.app-layout {
+  min-height: 100vh;
+}
+
+/* 注：.app-header 的实际外观由 MainLayout.vue 的 scoped 样式决定（白底+下边框），
+   这里只保留兜底，避免两处色值不一致造成误解。 */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  padding: 0 24px;
+  height: 60px;
+}
+
+.app-sider {
+  background: #001529;
+  color: #fff;
+}
+
+.app-content {
+  padding: 24px;
+  min-height: calc(100vh - 60px);
+}

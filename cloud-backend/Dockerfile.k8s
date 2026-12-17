@@ -1,0 +1,15 @@
+# K8s 专用后端镜像：把应用代码 COPY 进镜像
+# 说明：lab 的 compose 用 bind mount 挂源码（uvicorn --reload），镜像里没有代码；
+#      K8s 不能挂宿主机目录，必须在基础镜像之上把源码烤进去。
+# 构建：docker build -f cloud-backend/Dockerfile.k8s -t rokid-lab-backend:1.0 cloud-backend
+FROM rokid-lab-backend:local
+
+COPY --chown=baize:baize . /app
+
+USER baize
+WORKDIR /app
+
+EXPOSE 8000
+
+# 生产模式：去掉 --reload、单 worker 先在 lab 验证
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

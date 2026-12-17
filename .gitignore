@@ -1,0 +1,33 @@
+# 密钥与本地配置（绝不入库）
+.env
+**/.env
+cloud-backend/local.env
+
+# 备份与临时产物
+.backups/
+~$*
+*.tmp
+*.log
+
+# 数据库导出（含业务数据与密码哈希）
+k8s/gdjl.sql
+cloud-backend/*.sql
+k8s/evidence/login-k8s.json
+
+# 依赖与构建缓存
+**/node_modules/
+**/__pycache__/
+*.pyc
+**/.venv/
+**/.local/
+web-admin/dist/
+mobile-h5/dist/
+
+# 大体积模型与运行数据
+cloud-backend/models/
+cloud-backend/logs/
+cloud-backend/tmp/
+cloud-backend/tmp_render_out/
+cloud-backend/uploads/
+cloud-backend/exports/
+cloud-backend/知识库/

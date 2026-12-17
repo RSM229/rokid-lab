@@ -1,0 +1,17 @@
+# 专供 Dockerfile.k8s 的忽略清单（BuildKit 会优先读取 <Dockerfile>.dockerignore）
+# cloud-backend/.dockerignore 把一切都排除掉、只留 requirements.txt，是给 compose 的
+# 基础镜像用的（代码靠 bind mount）；K8s 镜像需要把代码 COPY 进去，所以单独一份。
+models
+logs
+tmp
+tmp_render_out
+uploads
+exports
+tests
+知识库
+__pycache__
+*.pyc
+.git
+.venv
+.env
+local.env
