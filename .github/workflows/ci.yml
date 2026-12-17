@@ -1,0 +1,86 @@
+name: CI-CD
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "cloud-backend/**"
+      - "k8s/**"
+      - ".github/workflows/ci.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  REGISTRY: localhost:5000
+  IMAGE_NAME: rokid-lab-backend
+
+jobs:
+  test:
+    name: 测试（镜像内冒烟）
+    runs-on: [self-hosted, windows, rokid-lab]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: 构建测试用镜像
+        shell: pwsh
+        run: |
+          docker build -f cloud-backend/Dockerfile.k8s -t "rokid-lab-backend:ci-${{ github.sha }}" cloud-backend
+
+      # 测试在镜像内执行：镜像已装好全部运行依赖，只需补 pytest；
+      # 挂载源码目录保证测的是本次提交的代码，而不是镜像里的拷贝。
+      - name: 运行冒烟测试
+        shell: pwsh
+        run: |
+          docker run --rm `
+            -v "${PWD}\cloud-backend:/src" -w /src `
+            "rokid-lab-backend:ci-${{ github.sha }}" `
+            bash -lc "pip install -q -i https://mirrors.aliyun.com/pypi/simple/ pytest pytest-asyncio >/dev/null 2>&1 && python -m pytest tests/test_auth_tokens.py tests/test_login_ratelimit.py -q"
+
+  build-deploy:
+    name: 构建 → 推送 → 部署
+    needs: test
+    runs-on: [self-hosted, windows, rokid-lab]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: 计算镜像标签
+        shell: pwsh
+        run: |
+          $sha = "${{ github.sha }}".Substring(0, 7)
+          "TAG=$sha" >> $env:GITHUB_ENV
+          echo "镜像标签：$sha"
+
+      - name: 构建镜像
+        shell: pwsh
+        run: |
+          docker build `
+            -f cloud-backend/Dockerfile.k8s `
+            -t "${env:REGISTRY}/${env:IMAGE_NAME}:${env:TAG}" `
+            -t "${env:IMAGE_NAME}:${env:TAG}" `
+            cloud-backend
+
+      - name: 推送镜像到本地仓库
+        shell: pwsh
+        run: |
+          docker push "${env:REGISTRY}/${env:IMAGE_NAME}:${env:TAG}"
+          # 记录产物 digest，方便回溯
+          docker image inspect "${env:REGISTRY}/${env:IMAGE_NAME}:${env:TAG}" --format '{{json .RepoDigests}}'
+
+      - name: 部署到 Kubernetes
+        shell: pwsh
+        run: |
+          kubectl -n rokid-lab set image deployment/backend "backend=${env:IMAGE_NAME}:${env:TAG}"
+          kubectl -n rokid-lab rollout status deployment/backend --timeout=180s
+          kubectl -n rokid-lab get pods -o wide
+
+      - name: 部署后验证
+        shell: pwsh
+        run: |
+          $pod = kubectl -n rokid-lab get pods -l app=backend -o jsonpath="{.items[0].metadata.name}"
+          echo "新 Pod：$pod"
+          kubectl -n rokid-lab logs $pod --tail=20
