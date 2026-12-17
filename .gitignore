@@ -31,3 +31,6 @@ cloud-backend/tmp_render_out/
 cloud-backend/uploads/
 cloud-backend/exports/
 cloud-backend/知识库/
+
+# 自托管 runner 安装目录
+.runner/
